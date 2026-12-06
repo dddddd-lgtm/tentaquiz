@@ -1,0 +1,329 @@
+[
+ {
+  "name": "Övre GI, galla och lever",
+  "topics": [
+   {
+    "id": "esofagus",
+    "label": "Esofagus och reflux"
+   },
+   {
+    "id": "ventrikel",
+    "label": "Ventrikel och duodenum"
+   },
+   {
+    "id": "ovreblod",
+    "label": "Övre GI-blödning"
+   },
+   {
+    "id": "obesitas",
+    "label": "Obesitaskirurgi (GBP)"
+   },
+   {
+    "id": "galla",
+    "label": "Gallsten och gallvägar"
+   },
+   {
+    "id": "lever",
+    "label": "Lever"
+   },
+   {
+    "id": "pankreas",
+    "label": "Pankreas"
+   }
+  ]
+ },
+ {
+  "name": "Tarm och buk",
+  "topics": [
+   {
+    "id": "ileus",
+    "label": "Ileus"
+   },
+   {
+    "id": "appendicit",
+    "label": "Appendicit"
+   },
+   {
+    "id": "ibd",
+    "label": "IBD (Crohn och ulcerös kolit)"
+   },
+   {
+    "id": "divertikel",
+    "label": "Divertikulit"
+   },
+   {
+    "id": "kolorektalcancer",
+    "label": "Kolorektal cancer"
+   },
+   {
+    "id": "nedreblod",
+    "label": "Nedre GI-blödning"
+   },
+   {
+    "id": "anal",
+    "label": "Anal och perianalt"
+   },
+   {
+    "id": "brack",
+    "label": "Bråck"
+   },
+   {
+    "id": "tarmischemi",
+    "label": "Tarmischemi"
+   },
+   {
+    "id": "tunntarm",
+    "label": "Tunntarm och NET"
+   },
+   {
+    "id": "akutbuk",
+    "label": "Akut buk, övrigt"
+   },
+   {
+    "id": "kirallm",
+    "label": "Kirurgisk anatomi, instrument och sutur"
+   }
+  ]
+ },
+ {
+  "name": "Trauma och akut",
+  "topics": [
+   {
+    "id": "trauma",
+    "label": "Traumaomhändertagande (ABCDE)"
+   },
+   {
+    "id": "skalltrauma",
+    "label": "Skall- och hjärnskada"
+   },
+   {
+    "id": "thorax",
+    "label": "Thorax och lunga"
+   },
+   {
+    "id": "bukskada",
+    "label": "Bukskada (mjälte, lever)"
+   },
+   {
+    "id": "hlr",
+    "label": "Hjärtstopp och HLR"
+   }
+  ]
+ },
+ {
+  "name": "Bröst, endokrin och plastik",
+  "topics": [
+   {
+    "id": "brost",
+    "label": "Bröst"
+   },
+   {
+    "id": "tyreoidea",
+    "label": "Tyreoidea och bisköldkörtlar"
+   },
+   {
+    "id": "endokrinovr",
+    "label": "Binjure och övrig endokrin kirurgi"
+   },
+   {
+    "id": "bransk",
+    "label": "Brännskador"
+   },
+   {
+    "id": "sar",
+    "label": "Sår och sårläkning"
+   },
+   {
+    "id": "hud",
+    "label": "Hudtumörer och melanom"
+   },
+   {
+    "id": "plastik",
+    "label": "Plastikkirurgi och rekonstruktion"
+   }
+  ]
+ },
+ {
+  "name": "Hand",
+  "topics": [
+   {
+    "id": "handskada",
+    "label": "Handskador (senor, nerver, frakturer)"
+   },
+   {
+    "id": "handinf",
+    "label": "Handinfektioner"
+   },
+   {
+    "id": "handsjuk",
+    "label": "Handsjukdomar (nervkompression, Dupuytren, triggerfinger)"
+   }
+  ]
+ },
+ {
+  "name": "Kärl",
+  "topics": [
+   {
+    "id": "aorta",
+    "label": "Aorta"
+   },
+   {
+    "id": "karotis",
+    "label": "Karotis"
+   },
+   {
+    "id": "benischemi",
+    "label": "Benartärer och ischemi"
+   },
+   {
+    "id": "vener",
+    "label": "Vener, DVT och bensår"
+   }
+  ]
+ },
+ {
+  "name": "Ortopedi",
+  "topics": [
+   {
+    "id": "hoft",
+    "label": "Höft och lår"
+   },
+   {
+    "id": "kna",
+    "label": "Knä"
+   },
+   {
+    "id": "underben",
+    "label": "Underben, fotled och fot"
+   },
+   {
+    "id": "axel",
+    "label": "Axel och överarm"
+   },
+   {
+    "id": "handled",
+    "label": "Armbåge, underarm och handled"
+   },
+   {
+    "id": "rygg",
+    "label": "Rygg och nacke"
+   },
+   {
+    "id": "ortinf",
+    "label": "Ortopediska infektioner och proteser"
+   },
+   {
+    "id": "barnort",
+    "label": "Barnortopedi"
+   },
+   {
+    "id": "ortallm",
+    "label": "Frakturlära och ortopedi allmänt"
+   }
+  ]
+ },
+ {
+  "name": "Urologi",
+  "topics": [
+   {
+    "id": "prostatacancer",
+    "label": "Prostatacancer"
+   },
+   {
+    "id": "bph",
+    "label": "Vattenkastning (BPH, retention, striktur)"
+   },
+   {
+    "id": "sten",
+    "label": "Njur- och uretärsten"
+   },
+   {
+    "id": "blasa",
+    "label": "Hematuri och blåscancer"
+   },
+   {
+    "id": "njure",
+    "label": "Njure och njurtumörer"
+   },
+   {
+    "id": "skrotum",
+    "label": "Testikel, pung och penis"
+   },
+   {
+    "id": "uvi",
+    "label": "Urinvägsinfektion"
+   }
+  ]
+ },
+ {
+  "name": "Anestesi och IVA",
+  "topics": [
+   {
+    "id": "anestesi",
+    "label": "Anestesi och preoperativ bedömning"
+   },
+   {
+    "id": "luftvag",
+    "label": "Luftväg och andning"
+   },
+   {
+    "id": "chock",
+    "label": "Chock och sepsis"
+   },
+   {
+    "id": "vatska",
+    "label": "Vätska, elektrolyter och syra–bas"
+   },
+   {
+    "id": "smarta",
+    "label": "Smärta och opioider"
+   },
+   {
+    "id": "blod",
+    "label": "Blödning, koagulation och transfusion"
+   },
+   {
+    "id": "iva",
+    "label": "Intensivvård"
+   }
+  ]
+ },
+ {
+  "name": "Onkologi",
+  "topics": [
+   {
+    "id": "onkbeh",
+    "label": "Läkemedelsbehandling vid cancer"
+   },
+   {
+    "id": "stral",
+    "label": "Strålbehandling"
+   },
+   {
+    "id": "palliativ",
+    "label": "Palliativ vård och symtomlindring"
+   },
+   {
+    "id": "onkallm",
+    "label": "Cancer allmänt (epidemiologi, genetik, akut onkologi)"
+   }
+  ]
+ },
+ {
+  "name": "Radiologi och övrigt",
+  "topics": [
+   {
+    "id": "radmetod",
+    "label": "Radiologiska metoder och kontrast"
+   },
+   {
+    "id": "bild",
+    "label": "Bildfrågor"
+   },
+   {
+    "id": "etik",
+    "label": "Etik, juridik, intyg och begrepp"
+   }
+  ]
+ }
+]

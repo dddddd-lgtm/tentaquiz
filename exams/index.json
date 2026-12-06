@@ -1,0 +1,18 @@
+[
+ {
+  "id": "lpg071-2026-08-10",
+  "title": "T7 omtenta",
+  "course": "LPG071",
+  "date": "2026-08-10",
+  "file": "exams/lpg071-2026-08-10.json",
+  "count": 78
+ },
+ {
+  "id": "samling-t7",
+  "title": "Tentasamlingen",
+  "course": "T7",
+  "date": "",
+  "file": "exams/samling-t7.json",
+  "count": 857
+ }
+]

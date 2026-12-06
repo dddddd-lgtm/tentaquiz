@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sveas Tentaquiz T7</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0c5a53">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tentaquiz">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>@font-face{font-family:'Inter Tight';src:url(fonts/inter-tight.woff2) format('woff2');font-weight:100 900;font-display:swap}@font-face{font-family:'Atkinson Hyperlegible';src:url(fonts/atkinson-400.woff2) format('woff2');font-weight:400;font-display:swap}@font-face{font-family:'Atkinson Hyperlegible';src:url(fonts/atkinson-700.woff2) format('woff2');font-weight:700;font-display:swap}</style>
+
+<style>
+/* VOICE everyday: a study tool for a med student, calm and clinical, readable on a tram
+   IDEA the ward's patient board: every exam question is a slot, coloured by how well it sits
+   PICTURE the board of numbered cells, one block per exam; in the quiz, the case card itself
+   COLOUR scrub teal band, white card, suture violet for what is due, green right, red wrong
+   TYPE Inter Tight for titles and figures, Atkinson Hyperlegible for reading
+   LAYOUT band with figures and start button; selection (exams, themes, search); modes; board. Phone: same order, stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1817);--ink:light-dark(#13201f,#e6eeed);--mut:light-dark(#4d5e5c,#9db0ad);--line:light-dark(#d5dfdd,#2a3c3b);--card:light-dark(#ffffff,#162423);--band:light-dark(#0c5a53,#0b3f3a);--acc:light-dark(#6a3fd0,#ab8cff);--ok:light-dark(#17803f,#55d488);--okbg:light-dark(#e7f5ec,#12301f);--bad:light-dark(#c2372b,#ff8277);--badbg:light-dark(#fcebe9,#3a1b19);--ovar:light-dark(#d9ccf7,#3c2f66);--soft:light-dark(#f2f6f5,#1b2b2a);--cmiss:light-dark(#c2372b,#a3332a);--csit:light-dark(#17803f,#1d7543);--on:light-dark(#0c5a53,#2f8f84)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 'Atkinson Hyperlegible',system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,.fig b{font-family:'Inter Tight',system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05}
+h1{font-size:clamp(34px,7vw,48px);margin:0 0 6px;text-wrap:balance}
+h2{font-size:22px;margin:0 0 12px}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(16px,4vw)}
+.narrow{max-width:760px}
+.top{background:var(--band);color:#fff;padding:28px 0 26px}
+.top p{margin:0;color:#cfe5e1}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:12px 20px;margin:22px 0}
+.fig b{display:block;font-size:clamp(30px,5vw,40px);font-variant-numeric:tabular-nums}
+.fig small{font-size:.5em}
+.fig span{font-size:15px;color:#cfe5e1}
+.go{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{min-height:48px;padding:10px 20px;border-radius:12px;border:0;font-weight:700;font-size:17px}
+.btn.light{background:#fff;color:#0c4a44}
+.btn.light[disabled]{opacity:.6;cursor:default}
+.btn.main{background:var(--band);color:#fff;width:100%}
+.btn.ghost{background:transparent;border:1.5px solid var(--line)}
+.btn:focus-visible,.opt:focus-visible,.cell:focus-visible,.mode:focus-visible,.link:focus-visible,.chip:focus-visible,.glab:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top .hint{font-size:15px;margin-top:10px}
+.top .toast{color:#ffd2cc;font-weight:700;margin-top:10px}
+section.blk{padding:26px 0 6px}
+.sel{margin:0 0 18px}
+.lab{display:block;font-weight:700;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:6px 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-size:15px;text-align:left}
+.chip span{color:var(--mut);margin-left:3px;font-variant-numeric:tabular-nums}
+.chip.on{background:var(--on);border-color:var(--on);color:#fff}
+.chip.on span{color:#d6ece8}
+.tg{display:grid;grid-template-columns:10em minmax(0,1fr);gap:6px 14px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.tg:last-child{border-bottom:1px solid var(--line)}
+@media(max-width:600px){.tg{grid-template-columns:minmax(0,1fr)}}
+.glab{justify-self:start;background:none;border:0;padding:8px 0;font-weight:700;text-align:left;min-height:40px}
+.glab.on{color:var(--on);text-decoration:underline;text-underline-offset:4px}
+input[type=search]{width:100%;font:inherit;font-size:16px;min-height:46px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.sum{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-weight:700;margin:4px 0 0}
+.mut{color:var(--mut);margin:-4px 0 12px}
+.bhead{font-size:15px;font-weight:700;color:var(--mut);margin:18px 0 8px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}
+@media(min-width:720px){.board{grid-template-columns:repeat(13,minmax(0,1fr))}}
+.cell{position:relative;aspect-ratio:1;border-radius:9px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;padding:0}
+.cell.miss{background:var(--cmiss);border-color:var(--cmiss);color:#fff}
+.cell.ovar{background:var(--ovar);border-color:var(--ovar)}
+.cell.sitter{background:var(--csit);border-color:var(--csit);color:#fff}
+.cell.due::after{content:"";position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--card)}
+.cell.flag::before{content:"";position:absolute;left:5px;bottom:5px;width:9px;height:3px;border-radius:2px;background:currentColor;opacity:.8}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;padding:0;margin:14px 0 0;font-size:15px;color:var(--mut)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px;border:1.5px solid var(--line);background:var(--card)}
+.legend i.miss{background:var(--cmiss);border-color:var(--cmiss)}
+.legend i.ovar{background:var(--ovar);border-color:var(--ovar)}
+.legend i.sitter{background:var(--csit);border-color:var(--csit)}
+.legend i.due{border-radius:50%;background:var(--acc);border-color:var(--acc);width:10px;height:10px;vertical-align:0}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.mode{text-align:left;padding:14px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);min-height:64px}
+.mode b{display:block}
+.mode span{font-size:15px;color:var(--mut)}
+.mode[disabled]{opacity:.5;cursor:default}
+.mixrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px}
+.mixrow span{font-size:15px;color:var(--mut)}
+details{border-top:1px solid var(--line);padding:14px 0}
+details.tpd{border:0;padding:0}
+.tpd summary{min-height:40px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+details p{color:var(--mut);margin:8px 0}
+textarea{width:100%;min-height:90px;font:14px/1.4 ui-monospace,monospace;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.foot{padding:8px 0 40px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.link{background:none;border:0;padding:8px 0;font-weight:700;color:var(--on);min-height:44px}
+:root[data-theme=dark] .link{color:#7fd3c8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .link{color:#7fd3c8}}
+.bar .where{margin-left:auto;font-size:15px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.prog{height:4px;background:var(--soft)}
+.prog i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.card{padding:22px 0 8px}
+.card .qn{font-size:15px;color:var(--mut);margin:0 0 6px;font-weight:700}
+.stem p{margin:0 0 12px}
+.labs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:4px 18px;margin:0 0 14px;padding:12px 14px;background:var(--soft);border-radius:10px}
+.labs div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:3px 0}
+.labs dt{color:var(--mut)}
+.labs dd{margin:0;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.imgs{display:grid;gap:10px;margin:0 0 14px}
+.imgs.many{grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr))}
+figure{margin:0}
+.zoomable{display:block;width:100%;padding:0;border:0;background:#000;border-radius:10px;overflow:hidden}
+.imgs.many .zoomable{background:#fff;border:1.5px solid var(--line);aspect-ratio:4/3;display:grid;place-items:center;padding:6px}
+.imgs.many .zoomable img{width:auto;max-width:100%;max-height:100%;object-fit:contain}
+.zoomable img{display:block;width:100%;height:auto}
+figcaption{font-weight:700;margin-top:4px}
+.zhint{font-size:14px;color:var(--mut);margin:-6px 0 12px}
+.opts{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);min-height:52px}
+button.opt:hover{border-color:var(--on)}
+.opt .dot{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--mut)}
+.opt .txt{white-space:pre-line;padding-top:2px}
+.opt .why{display:block;white-space:normal;margin-top:8px;font-size:15.5px;color:var(--mut)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.right .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.right .why{color:var(--ink)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt.wrong .dot{background:var(--bad);border-color:var(--bad);color:#fff}
+.mine{display:inline-block;margin-left:8px;font-size:13px;font-style:normal;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--ink);color:var(--bg);vertical-align:2px}
+.res{margin:16px 0 0;padding:16px;border-radius:12px;background:var(--soft)}
+.res p{margin:0 0 10px}
+.verdict{font-family:'Inter Tight',system-ui,sans-serif;font-weight:700;font-size:22px}
+.res.ok .verdict{color:var(--ok)}
+.res.bad .verdict{color:var(--bad)}
+.res .meta{font-size:15px;color:var(--mut)}
+.note{border-left:3px solid var(--acc);padding-left:10px}
+.next{position:sticky;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%)}
+.done{padding:40px 0}
+.done .chips{margin:12px 0 20px}
+.done .cell{width:46px}
+.msg{padding:60px 0;color:var(--mut)}
+#zoom{position:fixed;inset:0;z-index:20;background:#000;display:flex;flex-direction:column}
+#zoom[hidden]{display:none}
+#zoom .zs{flex:1;overflow:auto}
+#zoom img{display:block;width:100%;height:auto}
+#zoom.big img{width:220%;max-width:none}
+#zoom .zbar{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;color:#fff}
+#zoom .zbar button{background:#fff;color:#000;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:700}
+#fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:15;width:52px;height:52px;border-radius:50%;border:0;padding:0;background:var(--acc);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.28);display:grid;place-items:center}
+#fab:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+body.inquiz #fab{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:16;background:var(--card);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.25);padding:16px max(16px,4vw) calc(16px + env(safe-area-inset-bottom,0px));max-height:85vh;overflow:auto}
+#sheet[hidden]{display:none}
+.shin{max-width:640px;margin:0 auto;display:grid;gap:10px}
+.shtop{display:flex;justify-content:space-between;align-items:center}
+.shtop h2{margin:0}
+.shp{margin:0;color:var(--mut);font-size:15.5px}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+<main id="app"><div class="wrap msg">Laddar tentorna …</div></main>
+<div id="zoom" hidden><div class="zbar"><button id="zsize" type="button">Förstora</button><button id="zclose" type="button">Stäng</button></div><div class="zs"><img id="zimg" alt=""></div></div>
+<button id="fab" type="button" aria-label="Spara eller läs in framsteg" aria-expanded="false" aria-controls="sheet"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="M7.5 9.5 12 14l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></button>
+<div id="sheet" hidden role="dialog" aria-labelledby="shh"><div class="shin">
+  <div class="shtop"><h2 id="shh">Framsteg</h2><button id="shclose" class="link" type="button">Stäng</button></div>
+  <p class="shp">Historiken finns bara i den här webbläsaren. Kopiera den och spara texten, till exempel i ett meddelande till dig själv. Då kan du läsa in den igen här eller på en annan telefon.</p>
+  <p class="shp" id="shlast"></p>
+  <p class="shp" id="offl" hidden>Appen är sparad på enheten och fungerar utan internet.</p>
+  <button class="btn main" id="shcopy" type="button">Kopiera framsteg</button>
+  <span id="shmsg" class="shp" role="status"></span>
+  <textarea id="shta" aria-label="Framsteg som text" placeholder="Klistra in sparade framsteg här"></textarea>
+  <button class="btn ghost" id="shload" type="button">Läs in framsteg</button>
+</div></div>
+<noscript>Sidan behöver JavaScript.</noscript>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY = 864e5, INT = [0, 1, 3, 7, 16, 35], MAXREP = 20, KEY = 'tentaquiz:v2';
+const MODES = {rep:'Repetera', new:'Obesvarade', fel:'Mina fel', all:'Alla', flag:'Flaggade', from:'Från fråga', one:'En fråga', prov:'Provtenta'};
+const PROV = 78;
+const LBL = {ny:'ej besvarad', miss:'fel, repeteras', ovar:'övar', sitter:'sitter'};
+const MON = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+const app = $('#app');
+const fresh = () => ({v: 2, q: {}, sel: {pt: [], tp: [], s: '', mix: false}});
+let PARTS = [], PL = {}, EX = [], GROUPS = [], TL = {}, ALL = [], BY = {}, st = fresh(), sess = null, hot = {}, toast = '', armReset = false;
+
+const qid = q => q.ex + ':' + (q.id != null ? q.id : q.n);
+const S = q => st.q[qid(q)];
+const seen = q => { const s = S(q); return !!(s && s.s); };
+function status(q) { const s = S(q); if (!s || !s.s) return 'ny'; if (s.b === 0) return 'miss'; return s.b <= 2 ? 'ovar' : 'sitter'; }
+const isDue = (q, now) => { const s = S(q); return !!(s && s.s && s.d <= now); };
+const exOf = q => EX.find(e => e.id === q.ex);
+const exLabel = e => { if (!e.date) return e.title; const [y, m] = e.date.split('-').map(Number); return e.title + ' ' + MON[m - 1] + ' ' + y; };
+const partLabel = q => PL[q._pk];
+const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function whenText(t) { const d = Math.ceil((t - Date.now()) / DAY); return d <= 0 ? 'idag' : d === 1 ? 'imorgon' : 'om ' + d + ' dagar'; }
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+function load() {
+  try { const r = localStorage.getItem(KEY); if (r) { const d = JSON.parse(r); if (d && d.q) return {v: 2, q: d.q, sel: Object.assign(fresh().sel, d.sel || {})}; } } catch (e) {}
+  const out = fresh(); let moved = false;  // historik från första versionen, en nyckel per tenta
+  for (const e of EX) { try { const r = localStorage.getItem('tentaquiz:' + e.id); if (r) { const d = JSON.parse(r); for (const n in (d.q || {})) { out.q[e.id + ':' + n] = d.q[n]; moved = true; } } } catch (err) {} }
+  return moved ? out : null;
+}
+
+const inParts = q => !st.sel.pt.length || st.sel.pt.includes(q._pk);
+const inTopics = q => !st.sel.tp.length || q.topics.some(t => st.sel.tp.includes(t));
+function inSearch(q) { const s = st.sel.s.trim().toLowerCase(); return !s || s.split(/\s+/).every(w => q._txt.includes(w)); }
+const pool = () => ALL.filter(q => inParts(q) && inTopics(q) && inSearch(q));
+const filtered = () => st.sel.pt.length || st.sel.tp.length || st.sel.s.trim();
+const mixed = list => st.sel.mix ? shuffle(list.slice()) : list;
+function provList(P) {
+  // slumpat prov: frågor från varje del i proportion till delens storlek, sedan blandat
+  const n = Math.min(PROV, P.length), by = {};
+  P.forEach(q => { (by[q._pk] = by[q._pk] || []).push(q); });
+  const keys = Object.keys(by), quota = {}; let left = n;
+  keys.forEach(k => { quota[k] = Math.floor(n * by[k].length / P.length); left -= quota[k]; });
+  keys.sort((a, b) => (n * by[b].length / P.length % 1) - (n * by[a].length / P.length % 1)).forEach(k => { if (left > 0 && quota[k] < by[k].length) { quota[k]++; left--; } });
+  return shuffle(keys.flatMap(k => shuffle(by[k].slice()).slice(0, quota[k])));
+}
+
+function queue(mode, start) {
+  const P = pool(), now = Date.now();
+  if (mode === 'one') return [start];
+  if (mode === 'from') { const i = P.findIndex(q => qid(q) === start); return i < 0 ? [start] : P.slice(i).map(qid); }
+  if (mode === 'prov') return provList(P).map(qid);
+  if (mode === 'all') return mixed(P).map(qid);
+  if (mode === 'new') return mixed(P.filter(q => !seen(q))).map(qid);
+  if (mode === 'fel') return mixed(P.filter(q => status(q) === 'miss' || (S(q) && S(q).w > 0 && status(q) !== 'sitter'))).map(qid);
+  if (mode === 'flag') return mixed(P.filter(q => S(q) && S(q).f)).map(qid);
+  const due = P.filter(q => isDue(q, now)).sort((a, b) => S(a).d - S(b).d);
+  return due.concat(mixed(P.filter(q => !seen(q)))).slice(0, MAXREP).map(qid);
+}
+
+function begin(mode, start) {
+  const list = queue(mode, start);
+  if (!list.length) { toast = 'Inga frågor att öva på i det läget just nu.'; renderHome(); return; }
+  sess = {mode, list, i: 0, ans: null, perm: null, right: 0, done: 0, missed: [], from: start && BY[start] ? BY[start].n : null};
+  list.forEach(id => (BY[id].imgs || []).forEach(im => { const p = new Image(); p.src = im.src; }));
+  renderQuiz(); window.scrollTo(0, 0);
+}
+
+function renderHome() {
+  sess = null; document.body.classList.remove('inquiz');
+  const notes = PARTS.map(p => ({l: p.label, ns: ALL.filter(q => q._pk === p.k && q.note).map(q => q.n)})).filter(x => x.ns.length);
+  app.innerHTML = `
+  <header class="top"><div class="wrap">
+    <h1>Sveas Tentaquiz</h1><p id="sub"></p>
+    <div class="figs" id="figs"></div>
+    <div class="go" id="go"></div>
+    <p class="hint" id="hint"></p>
+    ${toast ? `<p class="toast">${esc(toast)}</p>` : ''}
+  </div></header>
+  <div class="wrap">
+    <section class="blk">
+      <h2>Urval</h2>
+      <div class="sel"><p class="lab">Delar</p><div class="chips" id="exch"></div></div>
+      <details class="sel tpd" id="tpd"><summary class="lab" id="tpsum">Teman</summary><div id="tpch"></div></details>
+      <div class="sel"><label class="lab" for="sok">Sök i frågorna</label><input id="sok" type="search" autocomplete="off" enterkeyhint="search" placeholder="t.ex. gallsten, hemorrojd, karotis"></div>
+      <p class="sum" id="sum"></p>
+    </section>
+    <section class="blk"><h2>Öva på urvalet</h2><div class="mixrow"><button class="chip" id="mixbtn" data-act="mix" aria-pressed="false">Blanda frågorna</button><span id="mixhint"></span></div><div class="modes" id="modes"></div></section>
+    <section class="blk">
+      <h2>Tavlan</h2>
+      <p class="mut">Tryck på en fråga för att börja där och fortsätta genom resten av urvalet.</p>
+      <div id="boards"></div>
+      <ul class="legend"><li><i></i>Ej besvarad</li><li><i class="miss"></i>Fel, repeteras</li><li><i class="ovar"></i>Övar</li><li><i class="sitter"></i>Sitter</li><li><i class="due"></i>Dags att repetera</li></ul>
+    </section>
+    <section class="blk foot">
+      <details><summary>Om frågorna och förklaringarna</summary>
+        <p>Frågor och facit kommer från T7-omtentan (augusti 2026) och från en sammanställd tentasamling. Förklaringar och teman är skrivna av Claude med facit som utgångspunkt. De kan innehålla fel, så flagga det som verkar konstigt och kolla med kurslitteraturen.</p>
+        ${notes.length ? `<p>Frågor där förklaringen kommenterar facit: ${notes.map(x => esc(x.l) + ': ' + x.ns.join(', ')).join('; ')}.</p>` : ''}
+        <p>Repetitionen följer ett enkelt schema: fel svar kommer tillbaka samma dag, rätt svar efter 1, 3, 7, 16 och 35 dagar.</p>
+      </details>
+      <details id="bkd"><summary>Framsteg och säkerhetskopia</summary>
+        <p>Historiken sparas bara i den här webbläsaren. Byter du telefon eller webbläsare: kopiera framstegen här och klistra in dem på den nya.</p>
+        <p id="flags"></p>
+        <div class="row"><button class="btn ghost" data-act="copy">Kopiera framsteg</button><button class="btn ghost" data-act="reset">${armReset ? 'Tryck igen för att nollställa' : 'Nollställ allt'}</button></div>
+        <textarea id="bk" aria-label="Framsteg som text" placeholder="Klistra in sparade framsteg här"></textarea>
+        <div class="row"><button class="btn ghost" data-act="import">Läs in framsteg</button><span id="bkmsg" style="align-self:center;color:var(--mut)"></span></div>
+      </details>
+    </section>
+  </div>`;
+  $('#sok').value = st.sel.s;
+  $('#tpd').open = true;
+  toast = '';
+  fill();
+}
+
+function fill() {
+  const now = Date.now(), P = pool(), exP = ALL.filter(inParts);
+  const due = P.filter(q => isDue(q, now)).length, nw = P.filter(q => !seen(q)).length;
+  const sits = P.filter(q => status(q) === 'sitter').length;
+  const fel = queue('fel').length, fl = queue('flag').length;
+  $('#sub').textContent = ALL.length + ' frågor i ' + PARTS.length + ' delar' + (filtered() ? ', ' + P.length + ' i urvalet' : '');
+  $('#figs').innerHTML = `<div class="fig"><b>${due}</b><span>att repetera nu</span></div><div class="fig"><b>${sits}<small> av ${P.length}</small></b><span>sitter</span></div><div class="fig"><b>${nw}</b><span>obesvarade</span></div>`;
+  const cta = !P.length ? 'Inga frågor i urvalet' : due ? 'Repetera ' + plural(due, 'fråga', 'frågor') : nw ? 'Börja med nya frågor' : 'Öva hela urvalet';
+  $('#go').innerHTML = `<button class="btn light" id="cta" data-act="mode" data-m="${due || nw ? 'rep' : 'all'}" ${P.length ? '' : 'disabled'}>${cta}</button>`;
+  const nextDue = P.map(S).filter(s => s && s.s && s.d > now).map(s => s.d).sort((a, b) => a - b)[0];
+  $('#hint').textContent = !P.length ? '' : due ? 'Det som är dags att repetera kommer först, sedan nya frågor. Högst 20 åt gången.' : nw ? (st.sel.mix ? 'Nya frågor i blandad ordning' : 'Nya frågor i tavlans ordning') + ', högst 20 åt gången.' : nextDue ? 'Inget att repetera nu. Nästa repetition ' + whenText(nextDue) + '.' : '';
+  $('#exch').innerHTML = `<button class="chip${st.sel.pt.length ? '' : ' on'}" data-act="ptall" aria-pressed="${!st.sel.pt.length}">Alla<span>${ALL.length}</span></button>` +
+    PARTS.map(p => { const on = st.sel.pt.includes(p.k); return `<button class="chip${on ? ' on' : ''}" data-act="pt" data-id="${esc(p.k)}" aria-pressed="${on}">${esc(p.label)}<span>${p.n}</span></button>`; }).join('');
+  $('#mixbtn').classList.toggle('on', !!st.sel.mix); $('#mixbtn').setAttribute('aria-pressed', String(!!st.sel.mix));
+  $('#mixhint').textContent = st.sel.mix ? 'Påslaget: frågorna kommer i slumpad ordning från alla valda delar.' : 'Avslaget: frågorna kommer i tavlans ordning, del för del.';
+  $('#tpsum').textContent = 'Teman' + (st.sel.tp.length ? ' (' + st.sel.tp.length + ' valda)' : '');
+  const cnt = {}; exP.forEach(q => q.topics.forEach(t => { cnt[t] = (cnt[t] || 0) + 1; }));
+  $('#tpch').innerHTML = GROUPS.map(g => {
+    const items = g.topics.filter(t => cnt[t.id]); if (!items.length) return '';
+    const allOn = items.every(t => st.sel.tp.includes(t.id));
+    return `<div class="tg"><button class="glab${allOn ? ' on' : ''}" data-act="grp" data-g="${esc(g.name)}" aria-pressed="${allOn}">${esc(g.name)}</button><div class="chips">${items.map(t => { const on = st.sel.tp.includes(t.id); return `<button class="chip${on ? ' on' : ''}" data-act="tp" data-id="${esc(t.id)}" aria-pressed="${on}">${esc(t.label)}<span>${cnt[t.id]}</span></button>`; }).join('')}</div></div>`;
+  }).join('');
+  $('#sum').innerHTML = `<span>${plural(P.length, 'fråga', 'frågor')} i urvalet</span>${filtered() ? '<button class="link" data-act="clear">Rensa urvalet</button>' : ''}`;
+  $('#modes').innerHTML = [
+    ['prov', 'Provtenta', Math.min(PROV, P.length), 'Slumpat prov med frågor från alla valda delar, blandat som på en riktig tenta'],
+    ['new', 'Obesvarade', nw, st.sel.mix ? 'Frågor du inte svarat på än, blandade' : 'Frågor du inte svarat på än, i ordning'],
+    ['fel', 'Mina fel', fel, 'Allt du svarat fel på och inte lärt dig än'],
+    ['all', st.sel.mix ? 'Alla, blandade' : 'Alla i ordning', P.length, st.sel.mix ? 'Hela urvalet i slumpad ordning' : 'Hela urvalet från början'],
+    ['flag', 'Flaggade', fl, 'Förklaringar du ifrågasatt'],
+  ].map(([m, t, n, d]) => `<button class="mode" data-act="mode" data-m="${m}" ${n ? '' : 'disabled'}><b>${t} (${n})</b><span>${d}</span></button>`).join('');
+  const groups = []; P.forEach(q => { const k = partLabel(q); const g = groups[groups.length - 1]; if (g && g.k === k) g.qs.push(q); else groups.push({k, qs: [q]}); });
+  $('#boards').innerHTML = groups.length ? groups.map(g => `${groups.length > 1 || EX.length > 1 ? `<p class="bhead">${esc(g.k)}</p>` : ''}<div class="board">${g.qs.map(q => { const s = status(q), f = S(q) && S(q).f, d = isDue(q, now); return `<button class="cell ${s}${d ? ' due' : ''}${f ? ' flag' : ''}" data-q="${esc(qid(q))}" aria-label="Fråga ${q.n}, ${LBL[s]}${d ? ', dags att repetera' : ''}">${q.n}</button>`; }).join('')}</div>`).join('') : '<p class="mut">Inga frågor matchar urvalet.</p>';
+  const flagged = ALL.filter(q => S(q) && S(q).f);
+  $('#flags').textContent = flagged.length ? 'Flaggade frågor: ' + PARTS.map(p => { const ns = flagged.filter(q => q._pk === p.k).map(q => q.n); return ns.length ? p.label + ': ' + ns.join(', ') : ''; }).filter(Boolean).join('; ') + '.' : '';
+}
+
+function renderQuiz() {
+  document.body.classList.add('inquiz');
+  const id = sess.list[sess.i], q = BY[id], a = sess.ans, answered = a !== null;
+  if (!sess.perm) sess.perm = q.options.every(o => /^[A-Z]$/.test(o)) ? q.options.map((_, i) => i).sort((x, y) => q.options[x] < q.options[y] ? -1 : 1) : shuffle(q.options.map((_, i) => i));
+  const pct = Math.round(100 * (sess.i + (answered ? 1 : 0)) / sess.list.length);
+  const opt = (oi, k) => {
+    const cls = answered ? (oi === q.correct ? ' right' : oi === a ? ' wrong' : '') : '';
+    const inner = `<span class="dot">${k + 1}</span><span class="txt">${esc(q.options[oi])}${answered && oi === a ? '<em class="mine">Ditt svar</em>' : ''}${answered && q.why ? `<small class="why">${esc(q.why[oi])}</small>` : ''}</span>`;
+    return `<li>${answered ? `<div class="opt${cls}">${inner}</div>` : `<button class="opt" data-o="${oi}">${inner}</button>`}</li>`;
+  };
+  const ok = answered && a === q.correct, s = S(q);
+  const label = sess.mode === 'from' ? 'Från fråga ' + sess.from : MODES[sess.mode];
+  const themes = q.topics.filter(t => t !== 'bild').map(t => TL[t]).filter(Boolean);
+  app.innerHTML = `
+  <div class="bar"><div class="wrap narrow"><button class="link" data-act="home">← Tavlan</button><span class="where">${esc(label)}, ${sess.i + 1} av ${sess.list.length}</span></div><div class="prog"><i style="width:${pct}%"></i></div></div>
+  <div class="wrap narrow">
+    <article class="card">
+      <p class="qn">Fråga ${q.n}, ${esc(partLabel(q))}</p>
+      <div class="stem">${(q.stem || q.stem_text || '').split('\n').filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('')}</div>
+      ${q.labs ? `<dl class="labs">${q.labs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+      ${q.imgs ? `<div class="imgs${q.imgs.length > 1 ? ' many' : ''}">${q.imgs.map(im => `<figure><button class="zoomable" data-src="${esc(im.src)}" aria-label="Förstora bild ${esc(im.label || '')}"><img src="${esc(im.src)}" alt="${im.label ? 'Bild ' + esc(im.label) : 'Bild till fråga ' + q.n}" width="${im.w}" height="${im.h}"></button>${im.label ? `<figcaption>${esc(im.label)}</figcaption>` : ''}</figure>`).join('')}</div><p class="zhint">Tryck på bilden för att förstora.</p>` : ''}
+      <ol class="opts">${sess.perm.map(opt).join('')}</ol>
+      ${answered ? `<section class="res ${ok ? 'ok' : 'bad'}" id="res">
+        <p class="verdict">${ok ? 'Rätt.' : 'Fel. Rätt svar är grönt.'}</p>
+        ${q.key ? `<p><b>Kärnan:</b> ${esc(q.key)}</p>` : '<p>Förklaring saknas ännu för den här frågan.</p>'}
+        ${q.note ? `<p class="note"><b>Kommentar till facit:</b> ${esc(q.note)}</p>` : ''}
+        ${themes.length ? `<p class="meta">Tema: ${esc(themes.join(', '))}</p>` : ''}
+        <button class="btn ghost" data-act="flag">${s && s.f ? 'Flaggad. Tryck för att ta bort flaggan' : 'Flagga förklaringen'}</button>
+      </section>` : ''}
+    </article>
+    ${answered ? `<div class="next"><button class="btn main" data-act="next" id="nextbtn">${sess.mode === 'one' ? 'Till tavlan' : sess.i + 1 < sess.list.length ? 'Nästa fråga' : 'Avsluta'}</button></div>` : ''}
+  </div>`;
+}
+
+function pick(oi) {
+  if (!sess || sess.ans !== null) return;
+  const id = sess.list[sess.i], q = BY[id], ok = oi === q.correct, now = Date.now();
+  const s = st.q[id] || (st.q[id] = {b: 0, d: 0, s: 0, r: 0, w: 0});
+  const first = !s.s;
+  s.s++; s.p = oi; s.t = now; s.l = ok;
+  if (ok) { s.r++; s.b = first ? 2 : (s.b === 0 ? 1 : Math.min(s.b + 1, 5)); }
+  else { s.w++; s.b = 0; }
+  s.d = now + INT[s.b] * DAY;
+  save();
+  sess.ans = oi; sess.done++;
+  if (ok) sess.right++;
+  else {
+    if (!sess.missed.includes(id)) sess.missed.push(id);
+    if (['rep', 'fel', 'new'].includes(sess.mode) && !sess.list.slice(sess.i + 1).includes(id)) sess.list.splice(Math.min(sess.i + 4, sess.list.length), 0, id);
+  }
+  renderQuiz();
+  const r = $('#res'); if (r && r.getBoundingClientRect().top > innerHeight) { const o = $('.opts'); if (o) o.scrollIntoView({block: 'start', behavior: 'smooth'}); }
+}
+
+function next() {
+  if (sess.mode === 'one') { renderHome(); window.scrollTo(0, 0); return; }
+  sess.i++; sess.ans = null; sess.perm = null;
+  if (sess.i >= sess.list.length) renderDone(); else renderQuiz();
+  window.scrollTo(0, 0);
+}
+
+function renderDone() {
+  document.body.classList.remove('inquiz');
+  const now = Date.now(), due = pool().filter(q => isDue(q, now)).length;
+  app.innerHTML = `<div class="wrap narrow done">
+    <h1>${sess.right} rätt av ${sess.done}${sess.mode === 'prov' && sess.done ? ` <small style="font-size:.55em;color:var(--mut)">(${Math.round(100 * sess.right / sess.done)} %)</small>` : ''}</h1>
+    <p>${sess.missed.length ? 'Frågorna du missade kommer tillbaka i Repetera. Tryck på en för att se den igen:' : 'Inga missar den här omgången.'}</p>
+    ${sess.missed.length ? `<div class="chips">${sess.missed.map(id => `<button class="cell miss" data-act="one" data-id="${esc(id)}" aria-label="Fråga ${BY[id].n}">${BY[id].n}</button>`).join('')}</div>` : ''}
+    <div class="row">${due ? `<button class="btn main" style="width:auto" data-act="mode" data-m="rep">Repetera ${plural(due, 'fråga', 'frågor')} till</button>` : ''}<button class="btn ghost" data-act="home">Till tavlan</button></div>
+  </div>`;
+}
+
+function toggle(arr, v) { const i = arr.indexOf(v); if (i < 0) arr.push(v); else arr.splice(i, 1); }
+
+app.addEventListener('click', e => {
+  const z = e.target.closest('.zoomable'); if (z) { openZoom(z.dataset.src); return; }
+  const o = e.target.closest('[data-o]'); if (o) { pick(Number(o.dataset.o)); return; }
+  const c = e.target.closest('[data-q]'); if (c) { begin('from', c.dataset.q); return; }
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const act = b.dataset.act;
+  if (act === 'mode') begin(b.dataset.m);
+  else if (act === 'one') begin('one', b.dataset.id);
+  else if (act === 'home') { renderHome(); window.scrollTo(0, 0); }
+  else if (act === 'next') next();
+  else if (act === 'pt') { toggle(st.sel.pt, b.dataset.id); if (st.sel.pt.length === PARTS.length) st.sel.pt = []; save(); fill(); }
+  else if (act === 'ptall') { st.sel.pt = []; save(); fill(); }
+  else if (act === 'mix') { st.sel.mix = !st.sel.mix; save(); fill(); }
+  else if (act === 'tp') { toggle(st.sel.tp, b.dataset.id); save(); fill(); }
+  else if (act === 'grp') {
+    const g = GROUPS.find(x => x.name === b.dataset.g), exP = ALL.filter(inParts);
+    const ids = g.topics.map(t => t.id).filter(t => exP.some(q => q.topics.includes(t)));
+    const allOn = ids.every(t => st.sel.tp.includes(t));
+    st.sel.tp = allOn ? st.sel.tp.filter(t => !ids.includes(t)) : [...new Set(st.sel.tp.concat(ids))];
+    save(); fill();
+  }
+  else if (act === 'clear') { st.sel = Object.assign(fresh().sel, {mix: st.sel.mix}); $('#sok').value = ''; save(); fill(); }
+  else if (act === 'flag') { const id = sess.list[sess.i]; const s = st.q[id] || (st.q[id] = {b: 0, d: 0, s: 0, r: 0, w: 0}); s.f = !s.f; save(); renderQuiz(); }
+  else if (act === 'copy') copyProgress($('#bkmsg'), $('#bk'));
+  else if (act === 'import') { if (importProgress($('#bk').value, $('#bkmsg'))) renderHome(); }
+  else if (act === 'reset') {
+    if (!armReset) { armReset = true; renderHome(); $('#bkd').open = true; return; }
+    armReset = false; st = fresh(); save(); renderHome();
+  }
+});
+app.addEventListener('input', e => { if (e.target.id === 'sok') { st.sel.s = e.target.value; save(); fill(); } });
+
+document.addEventListener('keydown', e => {
+  if (!$('#zoom').hidden) { if (e.key === 'Escape') closeZoom(); return; }
+  if (!$('#sheet').hidden) { if (e.key === 'Escape') closeSheet(); return; }
+  if (!sess || /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return;
+  if (sess.ans === null && /^[1-5]$/.test(e.key)) { const oi = sess.perm && sess.perm[Number(e.key) - 1]; if (oi !== undefined) pick(oi); }
+  else if (sess.ans !== null && (e.key === 'Enter' || e.key === 'ArrowRight')) { e.preventDefault(); next(); }
+});
+
+function copyProgress(msg, ta) {
+  const txt = JSON.stringify({tentaquiz: 2, q: st.q});
+  const done = t => { st.bk = Date.now(); save(); msg.textContent = t; lastBackup(); };
+  const fallback = () => { ta.value = txt; ta.focus(); ta.select(); done('Texten är markerad i rutan. Kopiera den själv.'); };
+  try { navigator.clipboard.writeText(txt).then(() => done('Kopierat. Klistra in texten någonstans där du sparar den.'), fallback); } catch (err) { fallback(); }
+}
+function importProgress(text, msg) {
+  try {
+    const d = JSON.parse(text), q = {};
+    if (d.tentaquiz === 2 && d.q) Object.assign(q, d.q);
+    else if (d.exam && d.st && d.st.q) for (const n in d.st.q) q[d.exam + ':' + n] = d.st.q[n];
+    else throw 0;
+    st.q = q; save(); msg.textContent = 'Inläst: ' + plural(Object.keys(q).length, 'fråga', 'frågor') + ' med historik.'; return true;
+  } catch (err) { msg.textContent = 'Det gick inte att läsa texten. Klistra in hela texten du kopierade.'; return false; }
+}
+function lastBackup() {
+  const el = $('#shlast'); if (!el) return;
+  const n = Object.values(st.q).filter(x => x && x.s).length;
+  el.textContent = 'Sparat här: ' + plural(n, 'besvarad fråga', 'besvarade frågor') + '. ' + (st.bk ? 'Senast kopierat ' + new Date(st.bk).toLocaleString('sv-SE', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) + '.' : 'Inte kopierat än.');
+}
+function openSheet() { lastBackup(); $('#shmsg').textContent = ''; $('#sheet').hidden = false; $('#fab').setAttribute('aria-expanded', 'true'); $('#shcopy').focus(); }
+function closeSheet() { $('#sheet').hidden = true; $('#fab').setAttribute('aria-expanded', 'false'); $('#fab').focus(); }
+$('#fab').addEventListener('click', () => { if ($('#sheet').hidden) openSheet(); else closeSheet(); });
+$('#shclose').addEventListener('click', closeSheet);
+$('#shcopy').addEventListener('click', () => copyProgress($('#shmsg'), $('#shta')));
+$('#shload').addEventListener('click', () => { if (importProgress($('#shta').value, $('#shmsg'))) { lastBackup(); if (sess) renderQuiz(); else renderHome(); } });
+
+function openZoom(src) { const z = $('#zoom'); $('#zimg').src = src; z.classList.remove('big'); $('#zsize').textContent = 'Förstora'; z.hidden = false; $('#zclose').focus(); }
+function closeZoom() { $('#zoom').hidden = true; }
+$('#zclose').addEventListener('click', closeZoom);
+$('#zsize').addEventListener('click', () => { const z = $('#zoom'); z.classList.toggle('big'); $('#zsize').textContent = z.classList.contains('big') ? 'Förminska' : 'Förstora'; });
+
+const getJSON = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); };
+async function start(data) {
+  hot = data || {};
+  try {
+    const [ix, tp] = await Promise.all([getJSON('exams/index.json'), getJSON('exams/topics.json')]);
+    EX = ix; GROUPS = tp; GROUPS.forEach(g => g.topics.forEach(t => { TL[t.id] = t.label; }));
+    let k = 0;
+    app.innerHTML = `<div class="wrap msg" id="ld">Laddar tentorna …</div>`;
+    const datas = await Promise.all(EX.map(e => getJSON(e.file).then(d => { k++; const l = $('#ld'); if (l) l.textContent = 'Laddar tentorna … ' + k + ' av ' + EX.length; return d; })));
+    ALL = []; BY = {};
+    PARTS = []; PL = {};
+    datas.forEach((d, i) => d.questions.forEach(q => { q.ex = EX[i].id; q.topics = q.topics || []; q._pk = q.ex + '|' + (d.date ? '' : (q.part || '')); if (!PL[q._pk]) { PL[q._pk] = d.date ? exLabel(EX[i]) : q.part; PARTS.push({k: q._pk, label: PL[q._pk], n: 0}); } PARTS.find(p => p.k === q._pk).n++; q._txt = (q.stem + ' ' + (q.stem_text || '') + ' ' + q.options.join(' ')).toLowerCase(); ALL.push(q); BY[qid(q)] = q; }));
+    st = load() || (hot.st && hot.st.v === 2 ? hot.st : null) || fresh();
+    st.sel.pt = (st.sel.pt || []).filter(k => PL[k]); delete st.sel.ex; st.sel.mix = !!st.sel.mix;
+    st.sel.tp = st.sel.tp.filter(t => TL[t]);
+    renderHome();
+  } catch (err) {
+    app.innerHTML = '<div class="wrap msg">Frågorna gick inte att läsa in. <button class="btn ghost" id="retry">Försök igen</button></div>';
+    $('#retry').addEventListener('click', () => start(hot));
+  }
+}
+if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({st}));
+if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start); else start(window.claude && window.claude.hot ? window.claude.hot.data : {});
+}
+</script>
+<script>document.addEventListener('offline-klar',()=>{const e=document.getElementById('offl');if(e)e.hidden=false})</script>
+<script>
+{const GC='https://dqann.goatcounter.com/count';
+ if(GC&&location.protocol==='https:'){const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter=GC;document.head.appendChild(s)}
+ if('serviceWorker' in navigator&&location.protocol!=='file:'){const first=!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(r=>{const w=r.installing||r.waiting;if(first&&w)w.addEventListener('statechange',()=>{if(w.state==='activated'){document.dispatchEvent(new Event('offline-klar'));const c=()=>window.goatcounter&&goatcounter.count&&goatcounter.count({path:'tentaquiz-sparad-offline',title:'Sparad för offline',event:true});window.goatcounter?c():setTimeout(c,3000)}})}).catch(()=>{});
+  navigator.serviceWorker.ready.then(()=>document.dispatchEvent(new Event('offline-klar')))}}
+</script>
+</body>
+</html>
