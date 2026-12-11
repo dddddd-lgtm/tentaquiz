@@ -135,10 +135,10 @@ button.opt:hover{border-color:var(--on)}
 .res .meta{font-size:15px;color:var(--mut)}
 .note{border-left:3px solid var(--acc);padding-left:10px}
 .next{position:sticky;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%)}
-.done{padding:40px 0}
+.done{padding-top:40px;padding-bottom:40px}
 .done .chips{margin:12px 0 20px}
 .done .cell{width:46px}
-.msg{padding:60px 0;color:var(--mut)}
+.msg{padding-top:60px;padding-bottom:60px;color:var(--mut)}
 #zoom{position:fixed;inset:0;z-index:20;background:#000;display:flex;flex-direction:column}
 #zoom[hidden]{display:none}
 #zoom .zs{flex:1;overflow:auto}
@@ -156,6 +156,57 @@ body.inquiz #fab{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 .shtop h2{margin:0}
 .shp{margin:0;color:var(--mut);font-size:15.5px}
 @media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+/* SIM-fall */
+.tabs{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;margin:12px 0 2px;border-radius:12px;background:rgba(255,255,255,.13)}
+.tab{min-height:42px;padding:6px 16px;border-radius:9px;border:0;background:transparent;color:#e3f1ee;font-weight:700;font-size:16px}
+.tab.on{background:#fff;color:#0c4a44}
+.tab:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.flist{display:grid;gap:8px}
+.fcase{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);min-height:60px}
+.fcase:hover{border-color:var(--on)}
+.fcase:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.fcase b{font-weight:700}
+.fcase small{grid-column:1;font-size:14.5px;color:var(--mut)}
+.pill{grid-row:1/span 2;grid-column:2;font-size:13.5px;font-weight:700;padding:3px 10px;border-radius:99px;border:1.5px solid var(--line);color:var(--mut);white-space:nowrap}
+.pill.ok{background:var(--csit);border-color:var(--csit);color:#fff}
+.pill.part{background:var(--ovar);border-color:var(--ovar);color:var(--ink)}
+.pill.run{border-color:var(--acc);color:var(--acc)}
+.phases{display:flex;flex-wrap:wrap;gap:2px 6px;margin:0 0 10px;font-size:14.5px;color:var(--mut)}
+.phases span.on{color:var(--ink);font-weight:700}
+.phases span+span::before{content:"›";margin-right:6px;color:var(--mut);font-weight:400}
+.scen{margin:0 0 14px;padding:12px 14px;border-radius:10px;background:var(--soft)}
+.scen p{margin:0 0 8px}
+.scen ul{margin:0;padding-left:20px}
+details.scen{padding:10px 14px}
+details.scen summary{min-height:28px}
+.newinfo{margin:0 0 14px;padding:10px 14px;border-left:4px solid var(--on);background:var(--soft);border-radius:0 10px 10px 0}
+.newinfo .lab{margin:0 0 4px;font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.newinfo p{margin:0 0 6px}
+.newinfo p:last-child{margin:0}
+.journal{border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;margin:0 0 14px}
+.journal summary{min-height:32px}
+.journal h3{font-size:14px;margin:10px 0 2px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.journal p{margin:0 0 6px;color:var(--ink)}
+.qtext{font-weight:700;margin:0 0 4px}
+.qhint{font-size:15px;color:var(--mut);margin:0 0 8px}
+.opt .box{width:26px;height:26px;border-radius:7px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:15px;font-weight:700;color:var(--mut)}
+.opt.sel{border-color:var(--on);background:var(--soft)}
+.opt.sel .box{background:var(--on);border-color:var(--on);color:#fff}
+.opt.missed{border-color:var(--ok);border-style:dashed}
+.opt.missed .box,.opt.missed .dot{border-color:var(--ok);color:var(--ok)}
+.opt.right .box{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong .box{background:var(--bad);border-color:var(--bad);color:#fff}
+.tag{display:inline-block;margin-left:8px;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:99px;vertical-align:2px}
+.tag.r{background:var(--ok);color:#fff}
+.tag.m{border:1.5px solid var(--ok);color:var(--ok)}
+.tag.w{background:var(--bad);color:#fff}
+.res.part .verdict{color:var(--acc)}
+.steps{list-style:none;padding:0;margin:12px 0 18px;display:grid;gap:6px}
+.steps li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:start;font-size:15.5px}
+.steps i{font-style:normal;font-weight:700;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#fff;background:var(--bad)}
+.steps i.ok{background:var(--ok)}
+.endnote{padding:14px 16px;border-radius:12px;background:var(--soft);margin:0 0 18px}
+.endnote p{margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -183,8 +234,8 @@ const PROV = 78;
 const LBL = {ny:'ej besvarad', miss:'fel, repeteras', ovar:'övar', sitter:'sitter'};
 const MON = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
 const app = $('#app');
-const fresh = () => ({v: 2, q: {}, sel: {pt: [], tp: [], s: '', mix: false}});
-let PARTS = [], PL = {}, EX = [], GROUPS = [], TL = {}, ALL = [], BY = {}, st = fresh(), sess = null, hot = {}, toast = '', armReset = false;
+const fresh = () => ({v: 2, q: {}, c: {}, sel: {pt: [], tp: [], s: '', mix: false, tab: 'q', fs: ''}});
+let PARTS = [], PL = {}, EX = [], GROUPS = [], TL = {}, ALL = [], BY = {}, st = fresh(), sess = null, hot = {}, toast = '', armReset = false, FALL = null, fs = null, lastCase = null;
 
 const qid = q => q.ex + ':' + (q.id != null ? q.id : q.n);
 const S = q => st.q[qid(q)];
@@ -200,7 +251,7 @@ function whenText(t) { const d = Math.ceil((t - Date.now()) / DAY); return d <= 
 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 function load() {
-  try { const r = localStorage.getItem(KEY); if (r) { const d = JSON.parse(r); if (d && d.q) return {v: 2, q: d.q, sel: Object.assign(fresh().sel, d.sel || {})}; } } catch (e) {}
+  try { const r = localStorage.getItem(KEY); if (r) { const d = JSON.parse(r); if (d && d.q) return {v: 2, q: d.q, c: d.c || {}, bk: d.bk, sel: Object.assign(fresh().sel, d.sel || {})}; } } catch (e) {}
   const out = fresh(); let moved = false;  // historik från första versionen, en nyckel per tenta
   for (const e of EX) { try { const r = localStorage.getItem('tentaquiz:' + e.id); if (r) { const d = JSON.parse(r); for (const n in (d.q || {})) { out.q[e.id + ':' + n] = d.q[n]; moved = true; } } } catch (err) {} }
   return moved ? out : null;
@@ -244,11 +295,12 @@ function begin(mode, start) {
 }
 
 function renderHome() {
-  sess = null; document.body.classList.remove('inquiz');
+  if (st.sel.tab === 'f') { renderFallHome(); return; }
+  sess = null; fs = null; document.body.classList.remove('inquiz');
   const notes = PARTS.map(p => ({l: p.label, ns: ALL.filter(q => q._pk === p.k && q.note).map(q => q.n)})).filter(x => x.ns.length);
   app.innerHTML = `
   <header class="top"><div class="wrap">
-    <h1>Sveas Tentaquiz</h1><p id="sub"></p>
+    <h1>Sveas Tentaquiz</h1>${tabsHtml()}<p id="sub"></p>
     <div class="figs" id="figs"></div>
     <div class="go" id="go"></div>
     <p class="hint" id="hint"></p>
@@ -398,15 +450,190 @@ function renderDone() {
   </div>`;
 }
 
+// ---------- SIM-fall: ett fall i taget, steg för steg ----------
+const tabsHtml = () => { const f = st.sel.tab === 'f'; return `<div class="tabs" role="tablist" aria-label="Del av appen"><button class="tab${f ? '' : ' on'}" role="tab" aria-selected="${!f}" data-act="tab" data-t="q">Tentafrågor</button><button class="tab${f ? ' on' : ''}" role="tab" aria-selected="${f}" data-act="tab" data-t="f">SIM-fall</button></div>`; };
+const loadFall = () => getJSON('fall/fall.json').then(d => { FALL = d; }).catch(() => { FALL = null; });
+const caseBy = id => FALL && FALL.cases.find(c => c.id === id);
+const subjLabel = id => { const s = FALL && FALL.subjects.find(x => x.id === id); return s ? s.label : ''; };
+const cst = id => st.c[id] || (st.c[id] = {n: 0});
+const paras = t => String(t || '').split('\n').filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('');
+function caseState(c) {
+  const r = st.c[c.id];
+  if (r && r.run) return {k: 'run', t: 'Påbörjat, steg ' + Math.min(r.run.i + 1, c.steps.length) + ' av ' + c.steps.length};
+  if (!r || !r.n) return {k: '', t: 'Ej gjort'};
+  return r.last === r.of ? {k: 'ok', t: 'Alla rätt'} : {k: 'part', t: 'Senast ' + r.last + ' av ' + r.of};
+}
+function randomCase() {
+  const P = FALL.cases.filter(c => !st.sel.fs || c.subject === st.sel.fs); if (!P.length) return null;
+  const score = c => { const r = st.c[c.id]; return !r || !r.n ? 0 : r.last < r.of ? 1 : 2; };
+  const lo = Math.min(...P.map(score));
+  let cand = P.filter(c => score(c) === lo);
+  if (cand.length > 1) cand = cand.filter(c => c.id !== lastCase);
+  return cand[Math.floor(Math.random() * cand.length)];
+}
+
+function renderFallHome() {
+  sess = null; fs = null; document.body.classList.remove('inquiz');
+  const head = inner => `<header class="top"><div class="wrap"><h1>Sveas Tentaquiz</h1>${tabsHtml()}${inner}${toast ? `<p class="toast">${esc(toast)}</p>` : ''}</div></header>`;
+  toast = '';
+  if (!FALL) { app.innerHTML = head('<p>SIM-fallen gick inte att läsa in.</p>') + '<div class="wrap msg"><button class="btn ghost" data-act="fretry">Försök igen</button></div>'; return; }
+  const all = FALL.cases, list = all.filter(c => !st.sel.fs || c.subject === st.sel.fs);
+  const done = c => st.c[c.id] && st.c[c.id].n;
+  const nDone = all.filter(done).length, nOk = all.filter(c => caseState(c).k === 'ok').length, nNew = list.filter(c => !done(c)).length;
+  const running = all.filter(c => st.c[c.id] && st.c[c.id].run);
+  const where = st.sel.fs ? subjLabel(st.sel.fs).toLowerCase() : '';
+  const flagged = all.flatMap(c => ((st.c[c.id] || {}).f || []).map(i => c.title + ', steg ' + (i + 1)));
+  app.innerHTML = head(`
+    <p>${all.length} fall från SIM-tentan i ${FALL.subjects.length} ämnen, ${all.reduce((a, c) => a + c.steps.length, 0)} frågor</p>
+    <div class="figs"><div class="fig"><b>${nDone}<small> av ${all.length}</small></b><span>gjorda fall</span></div><div class="fig"><b>${nOk}</b><span>med alla rätt</span></div><div class="fig"><b>${nNew}</b><span>ej gjorda${where ? ' i ' + esc(where) : ''}</span></div></div>
+    <div class="go"><button class="btn light" data-act="frand">${nNew ? 'Slumpa ett nytt fall' : 'Slumpa ett fall'}${where ? ' i ' + esc(where) : ''}</button>${running.length ? `<button class="btn light" data-act="fcase" data-id="${esc(running[0].id)}">Fortsätt: ${esc(running[0].title)}</button>` : ''}</div>
+    <p class="hint">Varje fall går steg för steg som på tentan: anamnes, status, utredning och handläggning. Du får mer information efter varje svar.</p>`) + `
+  <div class="wrap">
+    <section class="blk"><h2>Ämne</h2><div class="chips"><button class="chip${st.sel.fs ? '' : ' on'}" data-act="fs" data-id="" aria-pressed="${!st.sel.fs}">Alla<span>${all.length}</span></button>${FALL.subjects.map(s => `<button class="chip${st.sel.fs === s.id ? ' on' : ''}" data-act="fs" data-id="${esc(s.id)}" aria-pressed="${st.sel.fs === s.id}">${esc(s.label)}<span>${s.count}</span></button>`).join('')}</div></section>
+    <section class="blk"><h2>${st.sel.fs ? esc(subjLabel(st.sel.fs)) : 'Alla fall'}</h2>
+      <div class="flist">${list.map(c => { const s = caseState(c); return `<button class="fcase" data-act="fcase" data-id="${esc(c.id)}"><b>${esc(c.title)}</b><span class="pill ${s.k}">${esc(s.t)}</span><small>${st.sel.fs ? '' : esc(subjLabel(c.subject)) + ' · '}${plural(c.steps.length, 'steg', 'steg')}</small></button>`; }).join('')}</div>
+    </section>
+    <section class="blk foot">
+      <details><summary>Om fallen</summary>
+        <p>${esc(FALL.source)}</p>
+        <p>Fallen bygger på vad studenter mindes efter tentan och är kompletterade där anteckningarna tar slut. Förklaringarna följer svenska riktlinjer. Där examinatorerna sa något annat än riktlinjerna står det i förklaringen. Flagga det som verkar fel.</p>
+        ${flagged.length ? `<p>Flaggade förklaringar: ${esc(flagged.join('; '))}.</p>` : ''}
+      </details>
+    </section>
+  </div>`;
+}
+
+function openCase(id, restart) {
+  const c = caseBy(id); if (!c) return;
+  const r = cst(id);
+  if (restart || !r.run) r.run = {i: 0, res: []};
+  fs = {id, i: Math.min(r.run.i, c.steps.length - 1), res: r.run.res.slice(), perm: null, pick: [], ans: null, resumed: !restart && r.run.i > 0};
+  lastCase = id; save();
+  renderCase(); window.scrollTo(0, 0);
+}
+
+function renderCase() {
+  document.body.classList.add('inquiz');
+  const c = caseBy(fs.id), s = c.steps[fs.i], answered = fs.ans !== null, r = cst(fs.id);
+  if (!fs.perm) fs.perm = shuffle(s.options.map((_, k) => k));
+  const phases = [...new Set(c.steps.map(x => x.phase))];
+  const pct = Math.round(100 * (fs.i + (answered ? 1 : 0)) / c.steps.length);
+  const earlier = c.steps.slice(0, fs.i).filter(x => x.info);
+  const sel = answered ? fs.ans : fs.pick;
+  const opt = (oi, k) => {
+    const isC = s.correct.includes(oi), chosen = sel.includes(oi);
+    let cls = '', tag = '';
+    if (answered) {
+      if (s.multi) {
+        if (isC && chosen) { cls = ' right'; tag = '<em class="tag r">Rätt val</em>'; }
+        else if (isC) { cls = ' missed'; tag = '<em class="tag m">Missat</em>'; }
+        else if (chosen) { cls = ' wrong'; tag = '<em class="tag w">Fel val</em>'; }
+      } else { cls = isC ? ' right' : chosen ? ' wrong' : ''; if (chosen) tag = '<em class="mine">Ditt svar</em>'; }
+    } else if (chosen) cls = ' sel';
+    const mark = s.multi ? `<span class="box" aria-hidden="true">${answered ? (isC ? '✓' : chosen ? '✗' : '') : (chosen ? '✓' : '')}</span>` : `<span class="dot">${k + 1}</span>`;
+    const inner = `${mark}<span class="txt">${esc(s.options[oi])}${tag}${answered ? `<small class="why">${esc(s.why[oi])}</small>` : ''}</span>`;
+    return `<li>${answered ? `<div class="opt${cls}">${inner}</div>` : `<button class="opt${cls}" data-fo="${oi}"${s.multi ? ` role="checkbox" aria-checked="${chosen}"` : ''}>${inner}</button>`}</li>`;
+  };
+  let verdict = '', vcls = '';
+  if (answered) {
+    const ok = fs.res[fs.i] === 1;
+    if (ok) { verdict = 'Rätt.'; vcls = 'ok'; }
+    else if (s.multi) {
+      const hit = fs.ans.filter(k => s.correct.includes(k)).length, bad = fs.ans.length - hit;
+      verdict = hit ? `Delvis rätt: ${hit} av ${s.correct.length} rätta valda${bad ? ', ' + plural(bad, 'fel val', 'fel val') : ''}.` : 'Fel. De rätta är gröna.';
+      vcls = hit ? 'part' : 'bad';
+    } else { verdict = 'Fel. Rätt svar är grönt.'; vcls = 'bad'; }
+  }
+  const flagged = (r.f || []).includes(fs.i), last = fs.i + 1 >= c.steps.length;
+  app.innerHTML = `
+  <div class="bar"><div class="wrap narrow"><button class="link" data-act="fhome">← Fallen</button><span class="where">Steg ${fs.i + 1} av ${c.steps.length}</span></div><div class="prog"><i style="width:${pct}%"></i></div></div>
+  <div class="wrap narrow">
+    <article class="card">
+      <p class="qn">${esc(subjLabel(c.subject))}${fs.i > 0 ? ` · <button class="link" style="min-height:0;padding:0" data-act="frestart">Börja om fallet</button>` : ''}</p>
+      <h2>${esc(c.title)}</h2>
+      ${fs.resumed && !answered ? '<p class="mut">Du fortsätter där du slutade.</p>' : ''}
+      <div class="phases">${phases.map(p => `<span class="${p === s.phase ? 'on' : ''}">${esc(p)}</span>`).join('')}</div>
+      ${fs.i === 0 ? `<div class="scen">${paras(c.intro)}${c.task.length ? `<p><b>Uppgift</b></p><ul>${c.task.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div>`
+        : `<details class="scen"><summary>Fallet och uppgiften</summary>${paras(c.intro)}${c.task.length ? `<ul>${c.task.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</details>`}
+      ${earlier.length ? `<details class="journal"><summary>Det som framkommit hittills (${earlier.length})</summary>${earlier.map(x => `<h3>${esc(x.phase)}</h3>${paras(x.info)}`).join('')}</details>` : ''}
+      ${s.info ? `<div class="newinfo"><p class="lab">${esc(s.phase)}</p>${paras(s.info)}</div>` : ''}
+      <p class="qtext">${esc(s.q)}</p>
+      ${s.multi && !answered ? '<p class="qhint">Flera alternativ kan vara rätt. Markera och tryck Svara.</p>' : ''}
+      <ol class="opts">${fs.perm.map(opt).join('')}</ol>
+      ${answered ? `<section class="res ${vcls}" id="res">
+        <p class="verdict">${esc(verdict)}</p>
+        <p><b>Kärnan:</b> ${esc(s.key)}</p>
+        <button class="btn ghost" data-act="fflag">${flagged ? 'Flaggad. Tryck för att ta bort flaggan' : 'Flagga förklaringen'}</button>
+      </section>` : ''}
+    </article>
+    ${answered ? `<div class="next"><button class="btn main" data-act="fnext">${last ? 'Se resultatet' : 'Nästa steg'}</button></div>`
+      : s.multi ? `<div class="next"><button class="btn main" data-act="fsubmit" ${fs.pick.length ? '' : 'disabled style="opacity:.55"'}>Svara</button></div>` : ''}
+  </div>`;
+}
+
+function pickCase(oi) {
+  if (!fs || fs.ans !== null) return;
+  const s = caseBy(fs.id).steps[fs.i];
+  if (s.multi) { toggle(fs.pick, oi); renderCase(); return; }
+  answerCase([oi]);
+}
+
+function answerCase(sel) {
+  const c = caseBy(fs.id), s = c.steps[fs.i], set = new Set(sel);
+  const ok = s.correct.length === set.size && s.correct.every(k => set.has(k));
+  fs.ans = sel.slice(); fs.res[fs.i] = ok ? 1 : 0; fs.resumed = false;
+  const r = cst(fs.id);
+  if (fs.i + 1 >= c.steps.length) {
+    const right = c.steps.reduce((a, _, k) => a + (fs.res[k] || 0), 0);
+    r.n = (r.n || 0) + 1; r.last = right; r.of = c.steps.length; r.best = Math.max(r.best || 0, right); r.t = Date.now(); delete r.run;
+  } else r.run = {i: fs.i + 1, res: fs.res.slice()};
+  save(); renderCase();
+  const el = $('#res'); if (el && el.getBoundingClientRect().top > innerHeight) { const o = $('.opts'); if (o) o.scrollIntoView({block: 'start', behavior: 'smooth'}); }
+}
+
+function nextStep() {
+  const c = caseBy(fs.id);
+  if (fs.i + 1 >= c.steps.length) { renderCaseDone(); window.scrollTo(0, 0); return; }
+  fs.i++; fs.ans = null; fs.perm = null; fs.pick = [];
+  renderCase(); window.scrollTo(0, 0);
+}
+
+function renderCaseDone() {
+  document.body.classList.remove('inquiz');
+  const c = caseBy(fs.id), right = c.steps.reduce((a, _, k) => a + (fs.res[k] || 0), 0);
+  const more = FALL.cases.filter(x => x.subject === c.subject && x.id !== c.id).length;
+  app.innerHTML = `<div class="wrap narrow done">
+    <p class="qn">${esc(subjLabel(c.subject))}</p>
+    <h1>${right} rätt av ${c.steps.length}</h1>
+    <h2>${esc(c.title)}</h2>
+    <ul class="steps">${c.steps.map((s, k) => `<li><i class="${fs.res[k] ? 'ok' : ''}" aria-label="${fs.res[k] ? 'rätt' : 'fel'}">${fs.res[k] ? '✓' : '✗'}</i><span><b>${esc(s.phase)}:</b> ${esc(s.q)}</span></li>`).join('')}</ul>
+    <div class="endnote"><b>Det här ville examinatorerna se</b><p>${esc(c.end)}</p>${c.source ? `<p class="mut" style="margin:8px 0 0">Källa: ${esc(c.source)}</p>` : ''}</div>
+    <div class="row">${more ? `<button class="btn main" style="width:auto" data-act="frand">Nytt fall i ${esc(subjLabel(c.subject).toLowerCase())}</button>` : ''}<button class="btn ghost" data-act="frestart" data-id="${esc(c.id)}">Gör om fallet</button><button class="btn ghost" data-act="fhome">Till fallen</button></div>
+  </div>`;
+  st.sel.fs = c.subject; save();
+  fs = null;
+}
+
 function toggle(arr, v) { const i = arr.indexOf(v); if (i < 0) arr.push(v); else arr.splice(i, 1); }
 
 app.addEventListener('click', e => {
   const z = e.target.closest('.zoomable'); if (z) { openZoom(z.dataset.src); return; }
+  const fo = e.target.closest('[data-fo]'); if (fo) { pickCase(Number(fo.dataset.fo)); return; }
   const o = e.target.closest('[data-o]'); if (o) { pick(Number(o.dataset.o)); return; }
   const c = e.target.closest('[data-q]'); if (c) { begin('from', c.dataset.q); return; }
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   const act = b.dataset.act;
-  if (act === 'mode') begin(b.dataset.m);
+  if (act === 'tab') { st.sel.tab = b.dataset.t; save(); renderHome(); window.scrollTo(0, 0); }
+  else if (act === 'fs') { st.sel.fs = b.dataset.id; save(); renderFallHome(); }
+  else if (act === 'fcase') openCase(b.dataset.id);
+  else if (act === 'frand') { const c = randomCase(); if (c) openCase(c.id); }
+  else if (act === 'fsubmit') { if (fs && fs.pick.length) answerCase(fs.pick); }
+  else if (act === 'fnext') nextStep();
+  else if (act === 'fhome') { renderFallHome(); window.scrollTo(0, 0); }
+  else if (act === 'frestart') openCase(b.dataset.id || fs.id, true);
+  else if (act === 'fflag') { const r = cst(fs.id), f = r.f || (r.f = []); toggle(f, fs.i); save(); renderCase(); }
+  else if (act === 'fretry') { loadFall().then(renderFallHome); }
+  else if (act === 'mode') begin(b.dataset.m);
   else if (act === 'one') begin('one', b.dataset.id);
   else if (act === 'home') { renderHome(); window.scrollTo(0, 0); }
   else if (act === 'next') next();
@@ -435,13 +662,20 @@ app.addEventListener('input', e => { if (e.target.id === 'sok') { st.sel.s = e.t
 document.addEventListener('keydown', e => {
   if (!$('#zoom').hidden) { if (e.key === 'Escape') closeZoom(); return; }
   if (!$('#sheet').hidden) { if (e.key === 'Escape') closeSheet(); return; }
-  if (!sess || /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return;
+  if (/^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return;
+  if (fs) {
+    const s = caseBy(fs.id).steps[fs.i];
+    if (fs.ans === null && /^[1-7]$/.test(e.key)) { const oi = fs.perm && fs.perm[Number(e.key) - 1]; if (oi !== undefined) pickCase(oi); }
+    else if (e.key === 'Enter' || e.key === 'ArrowRight') { if (fs.ans !== null) { e.preventDefault(); nextStep(); } else if (s.multi && fs.pick.length) { e.preventDefault(); answerCase(fs.pick); } }
+    return;
+  }
+  if (!sess) return;
   if (sess.ans === null && /^[1-5]$/.test(e.key)) { const oi = sess.perm && sess.perm[Number(e.key) - 1]; if (oi !== undefined) pick(oi); }
   else if (sess.ans !== null && (e.key === 'Enter' || e.key === 'ArrowRight')) { e.preventDefault(); next(); }
 });
 
 function copyProgress(msg, ta) {
-  const txt = JSON.stringify({tentaquiz: 2, q: st.q});
+  const txt = JSON.stringify({tentaquiz: 2, q: st.q, c: st.c});
   const done = t => { st.bk = Date.now(); save(); msg.textContent = t; lastBackup(); };
   const fallback = () => { ta.value = txt; ta.focus(); ta.select(); done('Texten är markerad i rutan. Kopiera den själv.'); };
   try { navigator.clipboard.writeText(txt).then(() => done('Kopierat. Klistra in texten någonstans där du sparar den.'), fallback); } catch (err) { fallback(); }
@@ -449,23 +683,25 @@ function copyProgress(msg, ta) {
 function importProgress(text, msg) {
   try {
     const d = JSON.parse(text), q = {};
-    if (d.tentaquiz === 2 && d.q) Object.assign(q, d.q);
+    let c = null;
+    if (d.tentaquiz === 2 && d.q) { Object.assign(q, d.q); if (d.c) c = d.c; }
     else if (d.exam && d.st && d.st.q) for (const n in d.st.q) q[d.exam + ':' + n] = d.st.q[n];
     else throw 0;
-    st.q = q; save(); msg.textContent = 'Inläst: ' + plural(Object.keys(q).length, 'fråga', 'frågor') + ' med historik.'; return true;
+    st.q = q; if (c) st.c = c; save(); msg.textContent = 'Inläst: ' + plural(Object.keys(q).length, 'fråga', 'frågor') + (c ? ' och ' + plural(Object.keys(c).filter(k => c[k] && c[k].n).length, 'fall', 'fall') : '') + ' med historik.'; return true;
   } catch (err) { msg.textContent = 'Det gick inte att läsa texten. Klistra in hela texten du kopierade.'; return false; }
 }
 function lastBackup() {
   const el = $('#shlast'); if (!el) return;
   const n = Object.values(st.q).filter(x => x && x.s).length;
-  el.textContent = 'Sparat här: ' + plural(n, 'besvarad fråga', 'besvarade frågor') + '. ' + (st.bk ? 'Senast kopierat ' + new Date(st.bk).toLocaleString('sv-SE', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) + '.' : 'Inte kopierat än.');
+  const nc = Object.values(st.c || {}).filter(x => x && x.n).length;
+  el.textContent = 'Sparat här: ' + plural(n, 'besvarad fråga', 'besvarade frågor') + (nc ? ' och ' + plural(nc, 'gjort fall', 'gjorda fall') : '') + '. ' + (st.bk ? 'Senast kopierat ' + new Date(st.bk).toLocaleString('sv-SE', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) + '.' : 'Inte kopierat än.');
 }
 function openSheet() { lastBackup(); $('#shmsg').textContent = ''; $('#sheet').hidden = false; $('#fab').setAttribute('aria-expanded', 'true'); $('#shcopy').focus(); }
 function closeSheet() { $('#sheet').hidden = true; $('#fab').setAttribute('aria-expanded', 'false'); $('#fab').focus(); }
 $('#fab').addEventListener('click', () => { if ($('#sheet').hidden) openSheet(); else closeSheet(); });
 $('#shclose').addEventListener('click', closeSheet);
 $('#shcopy').addEventListener('click', () => copyProgress($('#shmsg'), $('#shta')));
-$('#shload').addEventListener('click', () => { if (importProgress($('#shta').value, $('#shmsg'))) { lastBackup(); if (sess) renderQuiz(); else renderHome(); } });
+$('#shload').addEventListener('click', () => { if (importProgress($('#shta').value, $('#shmsg'))) { lastBackup(); if (sess) renderQuiz(); else if (fs) renderCase(); else renderHome(); } });
 
 function openZoom(src) { const z = $('#zoom'); $('#zimg').src = src; z.classList.remove('big'); $('#zsize').textContent = 'Förstora'; z.hidden = false; $('#zclose').focus(); }
 function closeZoom() { $('#zoom').hidden = true; }
@@ -476,7 +712,7 @@ const getJSON = async u => { const r = await fetch(u); if (!r.ok) throw new Erro
 async function start(data) {
   hot = data || {};
   try {
-    const [ix, tp] = await Promise.all([getJSON('exams/index.json'), getJSON('exams/topics.json')]);
+    const [ix, tp] = await Promise.all([getJSON('exams/index.json'), getJSON('exams/topics.json'), loadFall()]);
     EX = ix; GROUPS = tp; GROUPS.forEach(g => g.topics.forEach(t => { TL[t.id] = t.label; }));
     let k = 0;
     app.innerHTML = `<div class="wrap msg" id="ld">Laddar tentorna …</div>`;
@@ -485,6 +721,7 @@ async function start(data) {
     PARTS = []; PL = {};
     datas.forEach((d, i) => d.questions.forEach(q => { q.ex = EX[i].id; q.topics = q.topics || []; q._pk = q.ex + '|' + (d.date ? '' : (q.part || '')); if (!PL[q._pk]) { PL[q._pk] = d.date ? exLabel(EX[i]) : q.part; PARTS.push({k: q._pk, label: PL[q._pk], n: 0}); } PARTS.find(p => p.k === q._pk).n++; q._txt = (q.stem + ' ' + (q.stem_text || '') + ' ' + q.options.join(' ')).toLowerCase(); ALL.push(q); BY[qid(q)] = q; }));
     st = load() || (hot.st && hot.st.v === 2 ? hot.st : null) || fresh();
+    st.c = st.c || {}; st.sel = Object.assign(fresh().sel, st.sel || {});
     st.sel.pt = (st.sel.pt || []).filter(k => PL[k]); delete st.sel.ex; st.sel.mix = !!st.sel.mix;
     st.sel.tp = st.sel.tp.filter(t => TL[t]);
     renderHome();
