@@ -171,6 +171,7 @@ body.inquiz #fab{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 .pill.ok{background:var(--csit);border-color:var(--csit);color:#fff}
 .pill.part{background:var(--ovar);border-color:var(--ovar);color:var(--ink)}
 .pill.run{border-color:var(--acc);color:var(--acc)}
+.own{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--ovar);color:var(--ink);margin-left:6px;vertical-align:1px}
 .phases{display:flex;flex-wrap:wrap;gap:2px 6px;margin:0 0 10px;font-size:14.5px;color:var(--mut)}
 .phases span.on{color:var(--ink);font-weight:700}
 .phases span+span::before{content:"›";margin-right:6px;color:var(--mut);font-weight:400}
@@ -234,7 +235,7 @@ const PROV = 78;
 const LBL = {ny:'ej besvarad', miss:'fel, repeteras', ovar:'övar', sitter:'sitter'};
 const MON = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
 const app = $('#app');
-const fresh = () => ({v: 2, q: {}, c: {}, sel: {pt: [], tp: [], s: '', mix: false, tab: 'q', fs: ''}});
+const fresh = () => ({v: 2, q: {}, c: {}, sel: {pt: [], tp: [], s: '', mix: false, tab: 'q', fs: '', fk: ''}});
 let PARTS = [], PL = {}, EX = [], GROUPS = [], TL = {}, ALL = [], BY = {}, st = fresh(), sess = null, hot = {}, toast = '', armReset = false, FALL = null, fs = null, lastCase = null;
 
 const qid = q => q.ex + ':' + (q.id != null ? q.id : q.n);
@@ -463,8 +464,9 @@ function caseState(c) {
   if (!r || !r.n) return {k: '', t: 'Ej gjort'};
   return r.last === r.of ? {k: 'ok', t: 'Alla rätt'} : {k: 'part', t: 'Senast ' + r.last + ' av ' + r.of};
 }
+const inKind = c => !st.sel.fk || c.kind === st.sel.fk;
 function randomCase() {
-  const P = FALL.cases.filter(c => !st.sel.fs || c.subject === st.sel.fs); if (!P.length) return null;
+  const P = FALL.cases.filter(c => inKind(c) && (!st.sel.fs || c.subject === st.sel.fs)); if (!P.length) return null;
   const score = c => { const r = st.c[c.id]; return !r || !r.n ? 0 : r.last < r.of ? 1 : 2; };
   const lo = Math.min(...P.map(score));
   let cand = P.filter(c => score(c) === lo);
@@ -477,26 +479,31 @@ function renderFallHome() {
   const head = inner => `<header class="top"><div class="wrap"><h1>Sveas Tentaquiz</h1>${tabsHtml()}${inner}${toast ? `<p class="toast">${esc(toast)}</p>` : ''}</div></header>`;
   toast = '';
   if (!FALL) { app.innerHTML = head('<p>SIM-fallen gick inte att läsa in.</p>') + '<div class="wrap msg"><button class="btn ghost" data-act="fretry">Försök igen</button></div>'; return; }
-  const all = FALL.cases, list = all.filter(c => !st.sel.fs || c.subject === st.sel.fs);
+  const every = FALL.cases, all = every.filter(inKind), list = all.filter(c => !st.sel.fs || c.subject === st.sel.fs);
+  const nT = every.filter(c => c.kind !== 'egen').length, nE = every.length - nT;
+  const subjN = id => all.filter(c => c.subject === id).length;
   const done = c => st.c[c.id] && st.c[c.id].n;
   const nDone = all.filter(done).length, nOk = all.filter(c => caseState(c).k === 'ok').length, nNew = list.filter(c => !done(c)).length;
   const running = all.filter(c => st.c[c.id] && st.c[c.id].run);
   const where = st.sel.fs ? subjLabel(st.sel.fs).toLowerCase() : '';
   const flagged = all.flatMap(c => ((st.c[c.id] || {}).f || []).map(i => c.title + ', steg ' + (i + 1)));
   app.innerHTML = head(`
-    <p>${all.length} fall från SIM-tentan i ${FALL.subjects.length} ämnen, ${all.reduce((a, c) => a + c.steps.length, 0)} frågor</p>
-    <div class="figs"><div class="fig"><b>${nDone}<small> av ${all.length}</small></b><span>gjorda fall</span></div><div class="fig"><b>${nOk}</b><span>med alla rätt</span></div><div class="fig"><b>${nNew}</b><span>ej gjorda${where ? ' i ' + esc(where) : ''}</span></div></div>
+    <p>${nT} fall från SIM-tentan och ${nE} egna fall i ${FALL.subjects.length} ämnen, ${every.reduce((a, c) => a + c.steps.length, 0)} frågor</p>
+    <div class="figs"><div class="fig"><b>${nDone}<small> av ${all.length}</small></b><span>gjorda fall${st.sel.fk ? (st.sel.fk === 'egen' ? ' (egna)' : ' (från tentan)') : ''}</span></div><div class="fig"><b>${nOk}</b><span>med alla rätt</span></div><div class="fig"><b>${nNew}</b><span>ej gjorda${where ? ' i ' + esc(where) : ''}</span></div></div>
     <div class="go"><button class="btn light" data-act="frand">${nNew ? 'Slumpa ett nytt fall' : 'Slumpa ett fall'}${where ? ' i ' + esc(where) : ''}</button>${running.length ? `<button class="btn light" data-act="fcase" data-id="${esc(running[0].id)}">Fortsätt: ${esc(running[0].title)}</button>` : ''}</div>
     <p class="hint">Varje fall går steg för steg som på tentan: anamnes, status, utredning och handläggning. Du får mer information efter varje svar.</p>`) + `
   <div class="wrap">
-    <section class="blk"><h2>Ämne</h2><div class="chips"><button class="chip${st.sel.fs ? '' : ' on'}" data-act="fs" data-id="" aria-pressed="${!st.sel.fs}">Alla<span>${all.length}</span></button>${FALL.subjects.map(s => `<button class="chip${st.sel.fs === s.id ? ' on' : ''}" data-act="fs" data-id="${esc(s.id)}" aria-pressed="${st.sel.fs === s.id}">${esc(s.label)}<span>${s.count}</span></button>`).join('')}</div></section>
+    <section class="blk"><h2>Källa</h2><div class="chips">${[['', 'Alla fall', every.length], ['tenta', 'Från SIM-tentan', nT], ['egen', 'Egna fall', nE]].map(([k, l, n]) => `<button class="chip${st.sel.fk === k ? ' on' : ''}" data-act="fk" data-id="${k}" aria-pressed="${st.sel.fk === k}">${l}<span>${n}</span></button>`).join('')}</div></section>
+    <section class="blk"><h2>Ämne</h2><div class="chips"><button class="chip${st.sel.fs ? '' : ' on'}" data-act="fs" data-id="" aria-pressed="${!st.sel.fs}">Alla<span>${all.length}</span></button>${FALL.subjects.filter(s => subjN(s.id)).map(s => `<button class="chip${st.sel.fs === s.id ? ' on' : ''}" data-act="fs" data-id="${esc(s.id)}" aria-pressed="${st.sel.fs === s.id}">${esc(s.label)}<span>${subjN(s.id)}</span></button>`).join('')}</div></section>
     <section class="blk"><h2>${st.sel.fs ? esc(subjLabel(st.sel.fs)) : 'Alla fall'}</h2>
-      <div class="flist">${list.map(c => { const s = caseState(c); return `<button class="fcase" data-act="fcase" data-id="${esc(c.id)}"><b>${esc(c.title)}</b><span class="pill ${s.k}">${esc(s.t)}</span><small>${st.sel.fs ? '' : esc(subjLabel(c.subject)) + ' · '}${plural(c.steps.length, 'steg', 'steg')}</small></button>`; }).join('')}</div>
+      <div class="flist">${list.map(c => { const s = caseState(c); return `<button class="fcase" data-act="fcase" data-id="${esc(c.id)}"><b>${esc(c.title)}</b><span class="pill ${s.k}">${esc(s.t)}</span><small>${c.kind === 'egen' ? 'Eget fall · ' : ''}${st.sel.fs ? '' : esc(subjLabel(c.subject)) + ' · '}${plural(c.steps.length, 'steg', 'steg')}</small></button>`; }).join('')}</div>
     </section>
     <section class="blk foot">
       <details><summary>Om fallen</summary>
         <p>${esc(FALL.source)}</p>
-        <p>Fallen bygger på vad studenter mindes efter tentan och är kompletterade där anteckningarna tar slut. Förklaringarna följer svenska riktlinjer. Där examinatorerna sa något annat än riktlinjerna står det i förklaringen. Flagga det som verkar fel.</p>
+        <p>Fallen från SIM-tentan bygger på vad studenter mindes efter tentan och är kompletterade där anteckningarna tar slut. Där examinatorerna sa något annat än riktlinjerna står det i förklaringen.</p>
+        <p>De egna fallen är skrivna av Claude för det som tentafallen inte täcker, utifrån studiehandledningen i kirurgi för T7 och kursplanens lista över kliniska situationer. De har inte förekommit på någon tenta.</p>
+        <p>Förklaringarna följer svenska riktlinjer. Flagga det som verkar fel.</p>
         ${flagged.length ? `<p>Flaggade förklaringar: ${esc(flagged.join('; '))}.</p>` : ''}
       </details>
     </section>
@@ -549,7 +556,7 @@ function renderCase() {
   <div class="bar"><div class="wrap narrow"><button class="link" data-act="fhome">← Fallen</button><span class="where">Steg ${fs.i + 1} av ${c.steps.length}</span></div><div class="prog"><i style="width:${pct}%"></i></div></div>
   <div class="wrap narrow">
     <article class="card">
-      <p class="qn">${esc(subjLabel(c.subject))}${fs.i > 0 ? ` · <button class="link" style="min-height:0;padding:0" data-act="frestart">Börja om fallet</button>` : ''}</p>
+      <p class="qn">${esc(subjLabel(c.subject))}${c.kind === 'egen' ? '<span class="own">Eget fall</span>' : ''}${fs.i > 0 ? ` · <button class="link" style="min-height:0;padding:0" data-act="frestart">Börja om fallet</button>` : ''}</p>
       <h2>${esc(c.title)}</h2>
       ${fs.resumed && !answered ? '<p class="mut">Du fortsätter där du slutade.</p>' : ''}
       <div class="phases">${phases.map(p => `<span class="${p === s.phase ? 'on' : ''}">${esc(p)}</span>`).join('')}</div>
@@ -601,13 +608,13 @@ function nextStep() {
 function renderCaseDone() {
   document.body.classList.remove('inquiz');
   const c = caseBy(fs.id), right = c.steps.reduce((a, _, k) => a + (fs.res[k] || 0), 0);
-  const more = FALL.cases.filter(x => x.subject === c.subject && x.id !== c.id).length;
+  const more = FALL.cases.filter(x => x.subject === c.subject && x.id !== c.id && inKind(x)).length;
   app.innerHTML = `<div class="wrap narrow done">
-    <p class="qn">${esc(subjLabel(c.subject))}</p>
+    <p class="qn">${esc(subjLabel(c.subject))}${c.kind === 'egen' ? '<span class="own">Eget fall</span>' : ''}</p>
     <h1>${right} rätt av ${c.steps.length}</h1>
     <h2>${esc(c.title)}</h2>
     <ul class="steps">${c.steps.map((s, k) => `<li><i class="${fs.res[k] ? 'ok' : ''}" aria-label="${fs.res[k] ? 'rätt' : 'fel'}">${fs.res[k] ? '✓' : '✗'}</i><span><b>${esc(s.phase)}:</b> ${esc(s.q)}</span></li>`).join('')}</ul>
-    <div class="endnote"><b>Det här ville examinatorerna se</b><p>${esc(c.end)}</p>${c.source ? `<p class="mut" style="margin:8px 0 0">Källa: ${esc(c.source)}</p>` : ''}</div>
+    <div class="endnote"><b>${c.kind === 'egen' ? 'Det här ska du kunna' : 'Det här ville examinatorerna se'}</b><p>${esc(c.end)}</p>${c.source ? `<p class="mut" style="margin:8px 0 0">Källa: ${esc(c.source)}</p>` : ''}</div>
     <div class="row">${more ? `<button class="btn main" style="width:auto" data-act="frand">Nytt fall i ${esc(subjLabel(c.subject).toLowerCase())}</button>` : ''}<button class="btn ghost" data-act="frestart" data-id="${esc(c.id)}">Gör om fallet</button><button class="btn ghost" data-act="fhome">Till fallen</button></div>
   </div>`;
   st.sel.fs = c.subject; save();
@@ -625,6 +632,7 @@ app.addEventListener('click', e => {
   const act = b.dataset.act;
   if (act === 'tab') { st.sel.tab = b.dataset.t; save(); renderHome(); window.scrollTo(0, 0); }
   else if (act === 'fs') { st.sel.fs = b.dataset.id; save(); renderFallHome(); }
+  else if (act === 'fk') { st.sel.fk = b.dataset.id; if (st.sel.fs && !FALL.cases.some(c => inKind(c) && c.subject === st.sel.fs)) st.sel.fs = ''; save(); renderFallHome(); }
   else if (act === 'fcase') openCase(b.dataset.id);
   else if (act === 'frand') { const c = randomCase(); if (c) openCase(c.id); }
   else if (act === 'fsubmit') { if (fs && fs.pick.length) answerCase(fs.pick); }
