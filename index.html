@@ -208,6 +208,32 @@ details.scen summary{min-height:28px}
 .steps i.ok{background:var(--ok)}
 .endnote{padding:14px 16px;border-radius:12px;background:var(--soft);margin:0 0 18px}
 .endnote p{margin:6px 0 0}
+/* muntligt läge */
+body.infall #fab{display:none}
+.seg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:14px 0 0;color:#cfe5e1;font-size:16px}
+.seg .tabs{margin:0}
+.seg .tab{min-height:44px;font-size:15.5px;padding:6px 14px}
+textarea.ans{font:inherit;font-size:17px;min-height:104px;field-sizing:content;border-radius:12px;padding:12px 14px;margin:6px 0 0}
+textarea.ans:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.hints{margin:10px 0 0;padding:12px 14px;border-radius:10px;background:var(--soft)}
+.hints ul{margin:6px 0 0;padding-left:20px}
+.hints li{margin:4px 0}
+.mysvar{margin:0 0 16px;padding:10px 14px;border-left:4px solid var(--acc);background:var(--soft);border-radius:0 10px 10px 0;white-space:pre-line}
+.fhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;margin:14px 0 6px;scroll-margin-top:72px}
+.fhead h3{font:700 20px/1.2 'Inter Tight',system-ui,sans-serif;margin:0}
+.opt.hit{border-color:var(--ok);background:var(--okbg)}
+.opt.hit .box{background:var(--ok);border-color:var(--ok);color:#fff}
+.next .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.next .btn.ghost{background:var(--card)}
+.steps .cnt{font-variant-numeric:tabular-nums;width:auto;min-width:44px;height:26px;border-radius:99px;padding:0 8px;background:var(--ovar);color:var(--ink)}
+.steps .cnt.ok{background:var(--csit);color:#fff}
+.steps .cnt.no{background:var(--cmiss);color:#fff}
+.steps.oral li{grid-template-columns:auto minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.steps.oral ul{margin:4px 0 0;padding-left:18px;color:var(--mut)}
+.trap{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px;font-size:15.5px}
+.trap b{display:block}
+.trap li.r b{color:var(--ok)}
+.trap li.w b{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -235,7 +261,7 @@ const PROV = 78;
 const LBL = {ny:'ej besvarad', miss:'fel, repeteras', ovar:'övar', sitter:'sitter'};
 const MON = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
 const app = $('#app');
-const fresh = () => ({v: 2, q: {}, c: {}, sel: {pt: [], tp: [], s: '', mix: false, tab: 'q', fs: '', fk: ''}});
+const fresh = () => ({v: 2, q: {}, c: {}, sel: {pt: [], tp: [], s: '', mix: false, tab: 'q', fs: '', fk: '', fm: 'm'}});
 let PARTS = [], PL = {}, EX = [], GROUPS = [], TL = {}, ALL = [], BY = {}, st = fresh(), sess = null, hot = {}, toast = '', armReset = false, FALL = null, fs = null, lastCase = null;
 
 const qid = q => q.ex + ':' + (q.id != null ? q.id : q.n);
@@ -252,7 +278,7 @@ function whenText(t) { const d = Math.ceil((t - Date.now()) / DAY); return d <= 
 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 function load() {
-  try { const r = localStorage.getItem(KEY); if (r) { const d = JSON.parse(r); if (d && d.q) return {v: 2, q: d.q, c: d.c || {}, bk: d.bk, sel: Object.assign(fresh().sel, d.sel || {})}; } } catch (e) {}
+  try { const r = localStorage.getItem(KEY); if (r) { const d = JSON.parse(r); if (d && d.q) { if (d.sel && !d.sel.fm) d.sel.fs = ''; return {v: 2, q: d.q, c: d.c || {}, bk: d.bk, sel: Object.assign(fresh().sel, d.sel || {})}; } } } catch (e) {}
   const out = fresh(); let moved = false;  // historik från första versionen, en nyckel per tenta
   for (const e of EX) { try { const r = localStorage.getItem('tentaquiz:' + e.id); if (r) { const d = JSON.parse(r); for (const n in (d.q || {})) { out.q[e.id + ':' + n] = d.q[n]; moved = true; } } } catch (err) {} }
   return moved ? out : null;
@@ -297,7 +323,7 @@ function begin(mode, start) {
 
 function renderHome() {
   if (st.sel.tab === 'f') { renderFallHome(); return; }
-  sess = null; fs = null; document.body.classList.remove('inquiz');
+  sess = null; fs = null; document.body.classList.remove('inquiz', 'infall');
   const notes = PARTS.map(p => ({l: p.label, ns: ALL.filter(q => q._pk === p.k && q.note).map(q => q.n)})).filter(x => x.ns.length);
   app.innerHTML = `
   <header class="top"><div class="wrap">
@@ -458,40 +484,55 @@ const caseBy = id => FALL && FALL.cases.find(c => c.id === id);
 const subjLabel = id => { const s = FALL && FALL.subjects.find(x => x.id === id); return s ? s.label : ''; };
 const cst = id => st.c[id] || (st.c[id] = {n: 0});
 const paras = t => String(t || '').split('\n').filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('');
+// Historiken förs separat för de två svarslägena: alternativ direkt i st.c[id], muntligt i st.c[id].o
+const oral = () => st.sel.fm !== 'a';
+const peek = id => { const r = st.c[id]; return r ? (oral() ? r.o : r) : undefined; };
+const rec = id => { const r = cst(id); return oral() ? (r.o || (r.o = {n: 0})) : r; };
+const OKP = .8;  // andel punkter som räknas som att fallet sitter i muntligt läge
+const oq = s => s.oq || s.q.replace(/\s*Välj alla som stämmer\.?/, '');
+const pts = s => (s.pts || s.correct.map(k => [s.options[k], s.why[k]])).map(p => Array.isArray(p) ? p : [p, '']);
+const nPts = c => c.steps.reduce((a, s) => a + pts(s).length, 0);
+const nHit = res => res.reduce((a, x) => a + (x && x.h ? x.h.length : 0), 0);
 function caseState(c) {
-  const r = st.c[c.id];
+  const r = peek(c.id);
   if (r && r.run) return {k: 'run', t: 'Påbörjat, steg ' + Math.min(r.run.i + 1, c.steps.length) + ' av ' + c.steps.length};
   if (!r || !r.n) return {k: '', t: 'Ej gjort'};
+  if (oral()) return {k: r.last >= OKP * r.of ? 'ok' : 'part', t: r.last + ' av ' + r.of + ' punkter'};
   return r.last === r.of ? {k: 'ok', t: 'Alla rätt'} : {k: 'part', t: 'Senast ' + r.last + ' av ' + r.of};
 }
 const inKind = c => !st.sel.fk || c.kind === st.sel.fk;
-function randomCase() {
-  const P = FALL.cases.filter(c => inKind(c) && (!st.sel.fs || c.subject === st.sel.fs)); if (!P.length) return null;
-  const score = c => { const r = st.c[c.id]; return !r || !r.n ? 0 : r.last < r.of ? 1 : 2; };
+// Slumpar i första hand ett fall som inte är gjort, i andra hand ett som inte sitter. avoid = fallet man just gjort.
+function randomCase(subject, avoid) {
+  let P = FALL.cases.filter(c => inKind(c) && (!subject || c.subject === subject));
+  if (avoid && P.length > 1) P = P.filter(c => c.id !== avoid.id);
+  if (!P.length) return null;
+  const score = c => { const s = caseState(c).k, r = peek(c.id); return !r || !r.n ? 0 : s === 'ok' ? 2 : 1; };
   const lo = Math.min(...P.map(score));
   let cand = P.filter(c => score(c) === lo);
-  if (cand.length > 1) cand = cand.filter(c => c.id !== lastCase);
+  if (avoid && !subject) { const other = cand.filter(c => c.subject !== avoid.subject); if (other.length) cand = other; }
   return cand[Math.floor(Math.random() * cand.length)];
 }
 
 function renderFallHome() {
-  sess = null; fs = null; document.body.classList.remove('inquiz');
+  sess = null; fs = null; document.body.classList.remove('inquiz', 'infall');
   const head = inner => `<header class="top"><div class="wrap"><h1>Sveas Tentaquiz</h1>${tabsHtml()}${inner}${toast ? `<p class="toast">${esc(toast)}</p>` : ''}</div></header>`;
   toast = '';
   if (!FALL) { app.innerHTML = head('<p>SIM-fallen gick inte att läsa in.</p>') + '<div class="wrap msg"><button class="btn ghost" data-act="fretry">Försök igen</button></div>'; return; }
   const every = FALL.cases, all = every.filter(inKind), list = all.filter(c => !st.sel.fs || c.subject === st.sel.fs);
   const nT = every.filter(c => c.kind !== 'egen').length, nE = every.length - nT;
   const subjN = id => all.filter(c => c.subject === id).length;
-  const done = c => st.c[c.id] && st.c[c.id].n;
+  const done = c => { const r = peek(c.id); return r && r.n; };
   const nDone = all.filter(done).length, nOk = all.filter(c => caseState(c).k === 'ok').length, nNew = list.filter(c => !done(c)).length;
-  const running = all.filter(c => st.c[c.id] && st.c[c.id].run);
+  const running = all.filter(c => (peek(c.id) || {}).run);
   const where = st.sel.fs ? subjLabel(st.sel.fs).toLowerCase() : '';
   const flagged = all.flatMap(c => ((st.c[c.id] || {}).f || []).map(i => c.title + ', steg ' + (i + 1)));
+  const seg = `<div class="seg"><span id="segl">Svara</span><div class="tabs" role="group" aria-labelledby="segl">${[['m', 'Muntligt'], ['a', 'Med alternativ']].map(([k, l]) => `<button class="tab${oral() === (k === 'm') ? ' on' : ''}" data-act="fm" data-id="${k}" aria-pressed="${oral() === (k === 'm')}">${l}</button>`).join('')}</div></div>`;
   app.innerHTML = head(`
     <p>${nT} fall från SIM-tentan och ${nE} egna fall i ${FALL.subjects.length} ämnen, ${every.reduce((a, c) => a + c.steps.length, 0)} frågor</p>
-    <div class="figs"><div class="fig"><b>${nDone}<small> av ${all.length}</small></b><span>gjorda fall${st.sel.fk ? (st.sel.fk === 'egen' ? ' (egna)' : ' (från tentan)') : ''}</span></div><div class="fig"><b>${nOk}</b><span>med alla rätt</span></div><div class="fig"><b>${nNew}</b><span>ej gjorda${where ? ' i ' + esc(where) : ''}</span></div></div>
-    <div class="go"><button class="btn light" data-act="frand">${nNew ? 'Slumpa ett nytt fall' : 'Slumpa ett fall'}${where ? ' i ' + esc(where) : ''}</button>${running.length ? `<button class="btn light" data-act="fcase" data-id="${esc(running[0].id)}">Fortsätt: ${esc(running[0].title)}</button>` : ''}</div>
-    <p class="hint">Varje fall går steg för steg som på tentan: anamnes, status, utredning och handläggning. Du får mer information efter varje svar.</p>`) + `
+    <div class="figs"><div class="fig"><b>${nDone}<small> av ${all.length}</small></b><span>gjorda fall${st.sel.fk ? (st.sel.fk === 'egen' ? ' (egna)' : ' (från tentan)') : ''}</span></div><div class="fig"><b>${nOk}</b><span>${oral() ? 'sitter (minst 80 %)' : 'med alla rätt'}</span></div><div class="fig"><b>${nNew}</b><span>ej gjorda${where ? ' i ' + esc(where) : ''}</span></div></div>
+    <div class="go"><button class="btn light" data-act="frand">${nNew ? 'Slumpa ett nytt fall' : 'Slumpa ett fall'}${where ? ' i ' + esc(where) : ''}</button>${where ? '<button class="btn light" data-act="frany">Slumpa bland alla ämnen</button>' : ''}${running.length ? `<button class="btn light" data-act="fcase" data-id="${esc(running[0].id)}">Fortsätt: ${esc(running[0].title)}</button>` : ''}</div>
+    ${seg}
+    <p class="hint">${oral() ? 'Som på tentan: inga alternativ. Svara högt eller skriv, visa facit och bocka av det du fick med. Kör du fast kan du ta fram alternativen som ledtråd.' : 'Flervalsfrågor med rättning direkt. Fallet går steg för steg: anamnes, status, utredning och handläggning.'}</p>`) + `
   <div class="wrap">
     <section class="blk"><h2>Källa</h2><div class="chips">${[['', 'Alla fall', every.length], ['tenta', 'Från SIM-tentan', nT], ['egen', 'Egna fall', nE]].map(([k, l, n]) => `<button class="chip${st.sel.fk === k ? ' on' : ''}" data-act="fk" data-id="${k}" aria-pressed="${st.sel.fk === k}">${l}<span>${n}</span></button>`).join('')}</div></section>
     <section class="blk"><h2>Ämne</h2><div class="chips"><button class="chip${st.sel.fs ? '' : ' on'}" data-act="fs" data-id="" aria-pressed="${!st.sel.fs}">Alla<span>${all.length}</span></button>${FALL.subjects.filter(s => subjN(s.id)).map(s => `<button class="chip${st.sel.fs === s.id ? ' on' : ''}" data-act="fs" data-id="${esc(s.id)}" aria-pressed="${st.sel.fs === s.id}">${esc(s.label)}<span>${subjN(s.id)}</span></button>`).join('')}</div></section>
@@ -503,6 +544,7 @@ function renderFallHome() {
         <p>${esc(FALL.source)}</p>
         <p>Fallen från SIM-tentan bygger på vad studenter mindes efter tentan och är kompletterade där anteckningarna tar slut. Där examinatorerna sa något annat än riktlinjerna står det i förklaringen.</p>
         <p>De egna fallen är skrivna av Claude för det som tentafallen inte täcker, utifrån studiehandledningen i kirurgi för T7 och kursplanens lista över kliniska situationer. De har inte förekommit på någon tenta.</p>
+        <p>I muntligt läge är facit en checklista. Du kan ha rätt med andra ord, så bocka av punkten om innehållet stämmer. De två svarslägena har varsin historik.</p>
         <p>Förklaringarna följer svenska riktlinjer. Flagga det som verkar fel.</p>
         ${flagged.length ? `<p>Flaggade förklaringar: ${esc(flagged.join('; '))}.</p>` : ''}
       </details>
@@ -512,15 +554,15 @@ function renderFallHome() {
 
 function openCase(id, restart) {
   const c = caseBy(id); if (!c) return;
-  const r = cst(id);
+  const r = rec(id);
   if (restart || !r.run) r.run = {i: 0, res: []};
-  fs = {id, i: Math.min(r.run.i, c.steps.length - 1), res: r.run.res.slice(), perm: null, pick: [], ans: null, resumed: !restart && r.run.i > 0};
+  fs = {id, i: Math.min(r.run.i, c.steps.length - 1), res: r.run.res.slice(), perm: null, pick: [], ans: null, oral: oral(), txt: '', hint: false, resumed: !restart && r.run.i > 0};
   lastCase = id; save();
   renderCase(); window.scrollTo(0, 0);
 }
 
 function renderCase() {
-  document.body.classList.add('inquiz');
+  document.body.classList.add('inquiz', 'infall');
   const c = caseBy(fs.id), s = c.steps[fs.i], answered = fs.ans !== null, r = cst(fs.id);
   if (!fs.perm) fs.perm = shuffle(s.options.map((_, k) => k));
   const phases = [...new Set(c.steps.map(x => x.phase))];
@@ -552,6 +594,17 @@ function renderCase() {
     } else { verdict = 'Fel. Rätt svar är grönt.'; vcls = 'bad'; }
   }
   const flagged = (r.f || []).includes(fs.i), last = fs.i + 1 >= c.steps.length;
+  const flagBtn = `<button class="btn ghost" data-act="fflag">${flagged ? 'Flaggad. Tryck för att ta bort flaggan' : 'Flagga förklaringen'}</button>`;
+  const body = fs.oral ? oralBody(s, answered, flagBtn) : `<p class="qtext">${esc(s.q)}</p>
+      ${s.multi && !answered ? '<p class="qhint">Flera alternativ kan vara rätt. Markera och tryck Svara.</p>' : ''}
+      <ol class="opts">${fs.perm.map(opt).join('')}</ol>
+      ${answered ? `<section class="res ${vcls}" id="res">
+        <p class="verdict">${esc(verdict)}</p>
+        <p><b>Kärnan:</b> ${esc(s.key)}</p>
+        ${flagBtn}
+      </section>` : ''}`;
+  const foot = fs.oral ? oralFoot(s, answered, last) : answered ? `<div class="next"><button class="btn main" data-act="fnext">${last ? 'Se resultatet' : 'Nästa steg'}</button></div>`
+      : s.multi ? `<div class="next"><button class="btn main" data-act="fsubmit" ${fs.pick.length ? '' : 'disabled style="opacity:.55"'}>Svara</button></div>` : '';
   app.innerHTML = `
   <div class="bar"><div class="wrap narrow"><button class="link" data-act="fhome">← Fallen</button><span class="where">Steg ${fs.i + 1} av ${c.steps.length}</span></div><div class="prog"><i style="width:${pct}%"></i></div></div>
   <div class="wrap narrow">
@@ -564,18 +617,56 @@ function renderCase() {
         : `<details class="scen"><summary>Fallet och uppgiften</summary>${paras(c.intro)}${c.task.length ? `<ul>${c.task.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</details>`}
       ${earlier.length ? `<details class="journal"><summary>Det som framkommit hittills (${earlier.length})</summary>${earlier.map(x => `<h3>${esc(x.phase)}</h3>${paras(x.info)}`).join('')}</details>` : ''}
       ${s.info ? `<div class="newinfo"><p class="lab">${esc(s.phase)}</p>${paras(s.info)}</div>` : ''}
-      <p class="qtext">${esc(s.q)}</p>
-      ${s.multi && !answered ? '<p class="qhint">Flera alternativ kan vara rätt. Markera och tryck Svara.</p>' : ''}
-      <ol class="opts">${fs.perm.map(opt).join('')}</ol>
-      ${answered ? `<section class="res ${vcls}" id="res">
-        <p class="verdict">${esc(verdict)}</p>
-        <p><b>Kärnan:</b> ${esc(s.key)}</p>
-        <button class="btn ghost" data-act="fflag">${flagged ? 'Flaggad. Tryck för att ta bort flaggan' : 'Flagga förklaringen'}</button>
-      </section>` : ''}
+      ${body}
     </article>
-    ${answered ? `<div class="next"><button class="btn main" data-act="fnext">${last ? 'Se resultatet' : 'Nästa steg'}</button></div>`
-      : s.multi ? `<div class="next"><button class="btn main" data-act="fsubmit" ${fs.pick.length ? '' : 'disabled style="opacity:.55"'}>Svara</button></div>` : ''}
+    ${foot}
   </div>`;
+}
+
+// ---------- Muntligt läge: svara fritt, visa facit, bocka av ----------
+function oralBody(s, shown, flagBtn) {
+  const P = pts(s), q = `<p class="qtext">${esc(oq(s))}</p>`;
+  if (!shown) return `${q}
+      <label class="qhint" for="svar" style="display:block;margin:0">Svara högt som till examinatorn, eller skriv här. Visa facit när du är klar.</label>
+      <textarea class="ans" id="svar" placeholder="Ditt svar (valfritt)">${esc(fs.txt)}</textarea>
+      ${fs.hint ? `<div class="hints"><b>Ledtråd: ${s.multi ? 'flera av de här stämmer' : 'ett av de här stämmer'}</b><ul>${fs.perm.map(k => `<li>${esc(s.options[k])}</li>`).join('')}</ul></div>` : '<button class="link" data-act="fhint">Kör du fast? Visa alternativen som ledtråd</button>'}`;
+  const one = P.length === 1;
+  const row = (p, k) => { const on = fs.ans.includes(k), inner = `<span class="box" aria-hidden="true">${one || on ? '✓' : ''}</span><span class="txt">${esc(p[0])}${p[1] ? `<small class="why">${esc(p[1])}</small>` : ''}</span>`; return `<li>${one ? `<div class="opt hit">${inner}</div>` : `<button class="opt${on ? ' hit' : ''}" data-fp="${k}" role="checkbox" aria-checked="${on}">${inner}</button>`}</li>`; };
+  const expl = s.options.map((o, k) => ({o, w: s.why[k], r: s.correct.includes(k)})).filter(x => !x.r || !P.some(p => p[1] === x.w));
+  return `${q}
+      ${fs.txt.trim() ? `<div class="mysvar"><b>Ditt svar</b>\n${esc(fs.txt.trim())}</div>` : ''}
+      <div class="fhead" id="facit"><h3>${one ? 'Facit' : 'Bocka av det du fick med'}</h3>${one ? '' : '<button class="link" data-act="fall">Markera allt</button>'}</div>
+      <ul class="opts">${P.map(row).join('')}</ul>
+      <section class="res" id="res">
+        <p><b>Kärnan:</b> ${esc(s.key)}</p>
+        <details><summary>Förklaringar och vanliga felsvar</summary><ul class="trap">${expl.sort((a, b) => b.r - a.r).map(x => `<li class="${x.r ? 'r' : 'w'}"><b>${x.r ? 'Rätt' : 'Fel'}: ${esc(x.o)}</b>${esc(x.w)}</li>`).join('')}</ul></details>
+        ${flagBtn}
+      </section>`;
+}
+const oralNext = (s, last) => (last ? 'Se resultatet' : 'Nästa steg') + ` (${fs.ans.length} av ${pts(s).length} med)`;
+function oralFoot(s, shown, last) {
+  if (!shown) return '<div class="next"><button class="btn main" data-act="fshow">Visa facit</button></div>';
+  if (pts(s).length === 1) return '<div class="next"><div class="two"><button class="btn ghost" data-act="fone" data-id="0">Fick inte med</button><button class="btn main" data-act="fone" data-id="1">Fick med</button></div></div>';
+  return `<div class="next"><button class="btn main" data-act="fnext" id="onext">${oralNext(s, last)}</button></div>`;
+}
+function showFacit() {
+  if (!fs || !fs.oral || fs.ans !== null) return;
+  const t = $('#svar'); if (t) fs.txt = t.value;
+  fs.ans = []; fs.resumed = false; renderCase();
+  const el = $('#facit'); if (el) el.scrollIntoView({block: 'start'});
+}
+function tick(k) {
+  const c = caseBy(fs.id), s = c.steps[fs.i];
+  if (k === 'all') fs.ans = fs.ans.length === pts(s).length ? [] : pts(s).map((_, i) => i); else toggle(fs.ans, k);
+  app.querySelectorAll('[data-fp]').forEach(b => { const on = fs.ans.includes(Number(b.dataset.fp)); b.classList.toggle('hit', on); b.setAttribute('aria-checked', String(on)); b.querySelector('.box').textContent = on ? '✓' : ''; });
+  $('#onext').textContent = oralNext(s, fs.i + 1 >= c.steps.length);
+}
+function saveOral() {
+  const c = caseBy(fs.id), r = rec(fs.id);
+  fs.res[fs.i] = Object.assign({h: fs.ans.slice().sort((a, b) => a - b)}, fs.hint ? {x: 1} : {});
+  if (fs.i + 1 >= c.steps.length) { r.n = (r.n || 0) + 1; r.last = nHit(fs.res); r.of = nPts(c); r.best = Math.max(r.best || 0, r.last); r.t = Date.now(); delete r.run; }
+  else r.run = {i: fs.i + 1, res: fs.res.slice()};
+  save();
 }
 
 function pickCase(oi) {
@@ -600,24 +691,30 @@ function answerCase(sel) {
 
 function nextStep() {
   const c = caseBy(fs.id);
+  if (fs.oral) saveOral();
   if (fs.i + 1 >= c.steps.length) { renderCaseDone(); window.scrollTo(0, 0); return; }
-  fs.i++; fs.ans = null; fs.perm = null; fs.pick = [];
+  fs.i++; fs.ans = null; fs.perm = null; fs.pick = []; fs.txt = ''; fs.hint = false;
   renderCase(); window.scrollTo(0, 0);
 }
 
 function renderCaseDone() {
-  document.body.classList.remove('inquiz');
-  const c = caseBy(fs.id), right = c.steps.reduce((a, _, k) => a + (fs.res[k] || 0), 0);
-  const more = FALL.cases.filter(x => x.subject === c.subject && x.id !== c.id && inKind(x)).length;
+  const c = caseBy(fs.id), subj = subjLabel(c.subject).toLowerCase();
+  const more = FALL.cases.some(x => x.subject === c.subject && x.id !== c.id && inKind(x));
+  const right = fs.oral ? nHit(fs.res) : c.steps.reduce((a, _, k) => a + (fs.res[k] || 0), 0);
+  const list = fs.oral ? `<ul class="steps oral">${c.steps.map((s, k) => {
+      const P = pts(s), x = fs.res[k] || {h: []}, miss = P.filter((_, i) => !x.h.includes(i));
+      return `<li><i class="cnt${miss.length ? x.h.length ? '' : ' no' : ' ok'}">${x.h.length}/${P.length}</i><span><b>${esc(s.phase)}:</b> ${esc(oq(s))}${x.x ? ' <span class="own" style="margin:0">Med ledtråd</span>' : ''}${miss.length ? `<ul aria-label="Fick inte med">${miss.map(p => `<li style="display:list-item;border:0;padding:0">${esc(p[0])}</li>`).join('')}</ul>` : ''}</span></li>`; }).join('')}</ul>`
+    : `<ul class="steps">${c.steps.map((s, k) => `<li><i class="${fs.res[k] ? 'ok' : ''}" aria-label="${fs.res[k] ? 'rätt' : 'fel'}">${fs.res[k] ? '✓' : '✗'}</i><span><b>${esc(s.phase)}:</b> ${esc(s.q)}</span></li>`).join('')}</ul>`;
   app.innerHTML = `<div class="wrap narrow done">
     <p class="qn">${esc(subjLabel(c.subject))}${c.kind === 'egen' ? '<span class="own">Eget fall</span>' : ''}</p>
-    <h1>${right} rätt av ${c.steps.length}</h1>
+    <h1>${right} ${fs.oral ? 'av ' + nPts(c) + ' punkter' : 'rätt av ' + c.steps.length}</h1>
     <h2>${esc(c.title)}</h2>
-    <ul class="steps">${c.steps.map((s, k) => `<li><i class="${fs.res[k] ? 'ok' : ''}" aria-label="${fs.res[k] ? 'rätt' : 'fel'}">${fs.res[k] ? '✓' : '✗'}</i><span><b>${esc(s.phase)}:</b> ${esc(s.q)}</span></li>`).join('')}</ul>
+    ${fs.oral ? `<p>${right === nPts(c) ? 'Du fick med allt.' : 'Punkterna under varje fråga är det du inte fick med.'}</p>` : ''}
+    ${list}
     <div class="endnote"><b>${c.kind === 'egen' ? 'Det här ska du kunna' : 'Det här ville examinatorerna se'}</b><p>${esc(c.end)}</p>${c.source ? `<p class="mut" style="margin:8px 0 0">Källa: ${esc(c.source)}</p>` : ''}</div>
-    <div class="row">${more ? `<button class="btn main" style="width:auto" data-act="frand">Nytt fall i ${esc(subjLabel(c.subject).toLowerCase())}</button>` : ''}<button class="btn ghost" data-act="frestart" data-id="${esc(c.id)}">Gör om fallet</button><button class="btn ghost" data-act="fhome">Till fallen</button></div>
+    <div class="row">${more ? `<button class="btn ghost" data-act="frsame" data-id="${esc(c.subject)}">Nytt fall i ${esc(subj)}</button>` : ''}<button class="btn ghost" data-act="frestart" data-id="${esc(c.id)}">Gör om fallet</button><button class="btn ghost" data-act="fhome">Till fallen</button></div>
+    <div class="next"><button class="btn main" data-act="frany">Slumpa nästa fall</button></div>
   </div>`;
-  st.sel.fs = c.subject; save();
   fs = null;
 }
 
@@ -625,6 +722,7 @@ function toggle(arr, v) { const i = arr.indexOf(v); if (i < 0) arr.push(v); else
 
 app.addEventListener('click', e => {
   const z = e.target.closest('.zoomable'); if (z) { openZoom(z.dataset.src); return; }
+  const fp = e.target.closest('[data-fp]'); if (fp) { tick(Number(fp.dataset.fp)); return; }
   const fo = e.target.closest('[data-fo]'); if (fo) { pickCase(Number(fo.dataset.fo)); return; }
   const o = e.target.closest('[data-o]'); if (o) { pick(Number(o.dataset.o)); return; }
   const c = e.target.closest('[data-q]'); if (c) { begin('from', c.dataset.q); return; }
@@ -634,12 +732,19 @@ app.addEventListener('click', e => {
   else if (act === 'fs') { st.sel.fs = b.dataset.id; save(); renderFallHome(); }
   else if (act === 'fk') { st.sel.fk = b.dataset.id; if (st.sel.fs && !FALL.cases.some(c => inKind(c) && c.subject === st.sel.fs)) st.sel.fs = ''; save(); renderFallHome(); }
   else if (act === 'fcase') openCase(b.dataset.id);
-  else if (act === 'frand') { const c = randomCase(); if (c) openCase(c.id); }
+  else if (act === 'fm') { st.sel.fm = b.dataset.id; save(); renderFallHome(); }
+  else if (act === 'frand') { const c = randomCase(st.sel.fs, caseBy(lastCase)); if (c) openCase(c.id); }
+  else if (act === 'frany') { st.sel.fs = ''; const c = randomCase('', caseBy(lastCase)); if (c) openCase(c.id); }
+  else if (act === 'frsame') { const c = randomCase(b.dataset.id, caseBy(lastCase)); if (c) openCase(c.id); }
+  else if (act === 'fshow') showFacit();
+  else if (act === 'fhint') { fs.txt = $('#svar').value; fs.hint = true; renderCase(); }
+  else if (act === 'fall') tick('all');
+  else if (act === 'fone') { fs.ans = b.dataset.id === '1' ? [0] : []; nextStep(); }
   else if (act === 'fsubmit') { if (fs && fs.pick.length) answerCase(fs.pick); }
   else if (act === 'fnext') nextStep();
   else if (act === 'fhome') { renderFallHome(); window.scrollTo(0, 0); }
   else if (act === 'frestart') openCase(b.dataset.id || fs.id, true);
-  else if (act === 'fflag') { const r = cst(fs.id), f = r.f || (r.f = []); toggle(f, fs.i); save(); renderCase(); }
+  else if (act === 'fflag') { const r = cst(fs.id), f = r.f || (r.f = []); toggle(f, fs.i); save(); if (fs.oral) b.textContent = f.includes(fs.i) ? 'Flaggad. Tryck för att ta bort flaggan' : 'Flagga förklaringen'; else renderCase(); }
   else if (act === 'fretry') { loadFall().then(renderFallHome); }
   else if (act === 'mode') begin(b.dataset.m);
   else if (act === 'one') begin('one', b.dataset.id);
@@ -665,14 +770,23 @@ app.addEventListener('click', e => {
     armReset = false; st = fresh(); save(); renderHome();
   }
 });
-app.addEventListener('input', e => { if (e.target.id === 'sok') { st.sel.s = e.target.value; save(); fill(); } });
+app.addEventListener('input', e => { if (e.target.id === 'svar' && fs) fs.txt = e.target.value; if (e.target.id === 'sok') { st.sel.s = e.target.value; save(); fill(); } });
 
 document.addEventListener('keydown', e => {
   if (!$('#zoom').hidden) { if (e.key === 'Escape') closeZoom(); return; }
   if (!$('#sheet').hidden) { if (e.key === 'Escape') closeSheet(); return; }
+  if (e.target.id === 'svar' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); showFacit(); return; }
   if (/^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return;
   if (fs) {
     const s = caseBy(fs.id).steps[fs.i];
+    if (fs.oral) {
+      const n = pts(s).length;
+      if (e.key === 'Enter' && /^(BUTTON|SUMMARY)$/.test(e.target.tagName)) return;
+      if (fs.ans === null) { if (e.key === 'Enter') { e.preventDefault(); showFacit(); } }
+      else if (n > 1 && /^[1-9]$/.test(e.key) && Number(e.key) <= n) tick(Number(e.key) - 1);
+      else if (n > 1 && (e.key === 'Enter' || e.key === 'ArrowRight')) { e.preventDefault(); nextStep(); }
+      return;
+    }
     if (fs.ans === null && /^[1-7]$/.test(e.key)) { const oi = fs.perm && fs.perm[Number(e.key) - 1]; if (oi !== undefined) pickCase(oi); }
     else if (e.key === 'Enter' || e.key === 'ArrowRight') { if (fs.ans !== null) { e.preventDefault(); nextStep(); } else if (s.multi && fs.pick.length) { e.preventDefault(); answerCase(fs.pick); } }
     return;
@@ -682,6 +796,7 @@ document.addEventListener('keydown', e => {
   else if (sess.ans !== null && (e.key === 'Enter' || e.key === 'ArrowRight')) { e.preventDefault(); next(); }
 });
 
+const caseDone = x => !!(x && (x.n || (x.o && x.o.n)));
 function copyProgress(msg, ta) {
   const txt = JSON.stringify({tentaquiz: 2, q: st.q, c: st.c});
   const done = t => { st.bk = Date.now(); save(); msg.textContent = t; lastBackup(); };
@@ -695,13 +810,13 @@ function importProgress(text, msg) {
     if (d.tentaquiz === 2 && d.q) { Object.assign(q, d.q); if (d.c) c = d.c; }
     else if (d.exam && d.st && d.st.q) for (const n in d.st.q) q[d.exam + ':' + n] = d.st.q[n];
     else throw 0;
-    st.q = q; if (c) st.c = c; save(); msg.textContent = 'Inläst: ' + plural(Object.keys(q).length, 'fråga', 'frågor') + (c ? ' och ' + plural(Object.keys(c).filter(k => c[k] && c[k].n).length, 'fall', 'fall') : '') + ' med historik.'; return true;
+    st.q = q; if (c) st.c = c; save(); msg.textContent = 'Inläst: ' + plural(Object.keys(q).length, 'fråga', 'frågor') + (c ? ' och ' + plural(Object.values(c).filter(caseDone).length, 'fall', 'fall') : '') + ' med historik.'; return true;
   } catch (err) { msg.textContent = 'Det gick inte att läsa texten. Klistra in hela texten du kopierade.'; return false; }
 }
 function lastBackup() {
   const el = $('#shlast'); if (!el) return;
   const n = Object.values(st.q).filter(x => x && x.s).length;
-  const nc = Object.values(st.c || {}).filter(x => x && x.n).length;
+  const nc = Object.values(st.c || {}).filter(caseDone).length;
   el.textContent = 'Sparat här: ' + plural(n, 'besvarad fråga', 'besvarade frågor') + (nc ? ' och ' + plural(nc, 'gjort fall', 'gjorda fall') : '') + '. ' + (st.bk ? 'Senast kopierat ' + new Date(st.bk).toLocaleString('sv-SE', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) + '.' : 'Inte kopierat än.');
 }
 function openSheet() { lastBackup(); $('#shmsg').textContent = ''; $('#sheet').hidden = false; $('#fab').setAttribute('aria-expanded', 'true'); $('#shcopy').focus(); }

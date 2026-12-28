@@ -4,6 +4,9 @@ Quiz byggt på gamla tentor för termin 7, med förklaring till varje svarsalter
 
 **Öppna appen:** https://dddddd-lgtm.github.io/tentaquiz/
 
+## SIM-fall
+80 fall i tio ämnen, steg för steg från anamnes till handläggning. Två sätt att svara: *Muntligt* (inga alternativ, svara fritt och bocka av mot facit) och *Med alternativ* (flervalsfrågor).
+
 ## Utan internet
 Öppna sidan en gång med internet och välj *Lägg till på hemskärmen*. Därefter fungerar quizet i flygläge, med alla frågor och bilder.
 
